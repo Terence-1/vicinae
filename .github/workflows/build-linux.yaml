@@ -13,30 +13,26 @@ concurrency:
 
 jobs:
   build:
-    runs-on: depot-ubuntu-24.04-16
-    container: registry.depot.dev/dwd5s9sq7d:arch-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        compiler:
-          - name: GCC
-            cc: gcc
-            cxx: g++
-          - name: Clang
-            cc: clang
-            cxx: clang++
-
-    name: Build (${{ matrix.compiler.name }})
+    name: Build (amd64)
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
 
     steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --needed --noconfirm \
+            git cmake ninja mold ccache nodejs npm \
+            qt6-base qt6-svg qt6-declarative qt6-shadertools qt6-tools qt6-multimedia \
+            qtkeychain-qt6 layer-shell-qt syntax-highlighting extra-cmake-modules \
+            libqalculate catch2 wayland-protocols shaderc vulkan-headers
+
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: build-${{ matrix.compiler.name }}
+          key: build-linux-amd64
 
       - name: Configure CMake
         run: |
@@ -44,10 +40,8 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTS=ON \
             -DUSE_SYSTEM_CMARK_GFM=OFF \
-            -DLOCAL_AI=ON \
-            -DUSE_SYSTEM_INFERENCE_ENGINES=ON \
-            -DCMAKE_C_COMPILER=${{ matrix.compiler.cc }} \
-            -DCMAKE_CXX_COMPILER=${{ matrix.compiler.cxx }} \
+            -DLOCAL_AI=OFF \
+            -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=mold \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
@@ -61,3 +55,15 @@ jobs:
 
       - name: Run Tests
         run: make test
+
+      - name: Archive Linux build
+        run: |
+          cmake --install build --prefix "$PWD/install" --strip
+          tar -C install -czf vicinae-linux-amd64.tar.gz .
+
+      - name: Upload Linux build
+        uses: actions/upload-artifact@v4
+        with:
+          name: vicinae-linux-amd64
+          path: vicinae-linux-amd64.tar.gz
+          if-no-files-found: error
