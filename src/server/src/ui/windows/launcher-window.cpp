@@ -2,6 +2,7 @@
 #include "ui/windows/launcher-window-platform.hpp"
 #include "ui/qml-dev-loader.hpp"
 #include "ui/qml-engine-scope.hpp"
+#include "ui/customization/launcher-theme-loader.hpp"
 #ifdef Q_OS_LINUX
 #include "internal/wayland/xdg-activation.hpp"
 #endif
@@ -108,7 +109,9 @@ private:
 LauncherWindow::LauncherWindow(ApplicationContext &ctx, QObject *parent)
     : QObject(parent), m_ctx(ctx), m_actionPanel(new ActionPanelController(ctx, this)),
       m_footerPanel(new ActionPanelController(ctx, this)),
-      m_alertModel(new AlertModel(*ctx.navigation, this)), m_configBridge(new ConfigBridge(this)) {
+      m_alertModel(new AlertModel(*ctx.navigation, this)), m_configBridge(new ConfigBridge(this)),
+      m_themeLoader(new LauncherThemeLoader(
+          QString::fromStdU16String((Omnicast::configDir() / "ui").u16string()), this)) {
 
 #ifndef Q_OS_MACOS
   // Ensure Wayland app_id / X11 WM_CLASS is "vicinae"
@@ -125,6 +128,13 @@ LauncherWindow::LauncherWindow(ApplicationContext &ctx, QObject *parent)
   buildFooterMenu();
 
   auto *services = m_ctx.services;
+  const auto loadTheme = [this, cfg = services->config()] {
+    m_themeLoader->setEnabled(cfg->value().launcherWindow.customUi &&
+                              !qEnvironmentVariableIsSet("VICINAE_DISABLE_CUSTOM_UI"));
+  };
+  connect(m_themeLoader, &LauncherThemeLoader::changed, this, &LauncherWindow::themeChanged);
+  connect(services->config(), &config::Manager::configChanged, this, loadTheme);
+  loadTheme();
   connect(services->ai(), &AI::Service::modelsChanged, this, &LauncherWindow::refreshQuickAIAvailability);
   connect(services->config(), &config::Manager::configChanged, this,
           &LauncherWindow::refreshQuickAIAvailability);
@@ -1049,6 +1059,8 @@ void LauncherWindow::setExclusiveFocus(bool exclusive) {
     emit lsChanged();
   }
 }
+
+LauncherTheme *LauncherWindow::theme() const { return m_themeLoader->theme(); }
 
 void LauncherWindow::applyWindowConfig() {
   if (!m_window) return;

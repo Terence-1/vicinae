@@ -106,6 +106,7 @@ strip:
 test:
 	./$(BIN_DIR)/vicinae-glyph-tests
 	./$(BIN_DIR)/vicinae-fuzzy-tests
+	QT_QPA_PLATFORM=offscreen ./$(BIN_DIR)/vicinae-launcher-theme-tests
 	#./$(BIN_DIR)/vicinae-server-tests
 	QT_QPA_PLATFORM=offscreen ./$(BIN_DIR)/vicinae-document-tests
 	QT_QPA_PLATFORM=offscreen ./$(BIN_DIR)/vicinae-notes-tests

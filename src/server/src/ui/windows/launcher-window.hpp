@@ -2,6 +2,7 @@
 #include "ui/qml-engine-scope.hpp"
 #include "common/context.hpp"
 #include "ui/image/image-url.hpp"
+#include "ui/customization/launcher-theme.hpp"
 #include "ui/windows/launcher-placement.hpp"
 #include <QObject>
 #include <QQmlApplicationEngine>
@@ -29,6 +30,7 @@ class QScreen;
 class BaseView;
 class DialogContentWidget;
 class QKeyEvent;
+class LauncherThemeLoader;
 
 class LauncherWindow : public QObject {
   Q_OBJECT
@@ -85,6 +87,7 @@ private:
   Q_PROPERTY(QVariantList dragGuideYs READ dragGuideYs NOTIFY dragOverlayChanged)
   Q_PROPERTY(int dragActiveAnchor READ dragActiveAnchor NOTIFY dragActiveAnchorChanged)
   Q_PROPERTY(bool filePicking READ filePicking NOTIFY filePickingChanged)
+  Q_PROPERTY(LauncherTheme *theme READ theme NOTIFY themeChanged)
 
 public:
   explicit LauncherWindow(ApplicationContext &ctx, QObject *parent = nullptr);
@@ -128,6 +131,7 @@ public:
   int lsKeyboardInteractivity() const { return m_lsKeyboardInteractivity; }
   bool canPositionWindow() const;
   bool commandHeld() const { return m_commandHeld; }
+  LauncherTheme *theme() const;
 
   Q_INVOKABLE void expand();
   Q_INVOKABLE static bool foregroundLent();
@@ -188,6 +192,7 @@ signals:
   void dragActiveAnchorChanged();
   void filePickingChanged();
   void rootSearchChanged();
+  void themeChanged();
 
 private:
   bool eventFilter(QObject *obj, QEvent *event) override;
@@ -219,6 +224,7 @@ private:
   ActionPanelController *m_footerPanel;
   AlertModel *m_alertModel = nullptr;
   ConfigBridge *m_configBridge;
+  LauncherThemeLoader *m_themeLoader;
 
   QQmlApplicationEngine m_engine;
   QQuickWindow *m_window = nullptr;

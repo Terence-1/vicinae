@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Effects
 import Vicinae
+import Vicinae.Ui as Ui
 
 LauncherWindowBase {
     id: root
@@ -29,13 +30,23 @@ LauncherWindowBase {
     readonly property Item commandView: (commandStack.currentItem as LauncherPage)?.view ?? null
     readonly property Item pageHeader: (commandView as LauncherView)?.header ?? null
     readonly property Item pageFooter: (commandView as LauncherView)?.footer ?? null
+    readonly property Ui.LauncherTheme activeTheme: Launcher.atRoot && !Launcher.compacted && !Launcher.hasOverlay ? Launcher.theme : null
+    readonly property bool showStandardFooter: Launcher.statusBarVisible && (!activeTheme || activeTheme.footerRegion !== null)
+    readonly property Item footerPopupAnchor: floatingStatusBar.visible ? ((floatingStatusBar.item as LauncherStatusBar)?.popupAnchor ?? floatingStatusBar) : bottomPopupAnchor
     headerVisible: pageHeader !== null || Launcher.searchVisible
     headerHeight: pageHeader?.implicitHeight ?? root.appearance.searchBarHeight
-    statusBarOverlap: floatingStatusBar.visible && root.appearance.floatingStatusBar ? floatingStatusBar.height - root.appearance.contentInset : 0
+    statusBarOverlap: !activeTheme && floatingStatusBar.visible && root.appearance.floatingStatusBar ? floatingStatusBar.height - root.appearance.contentInset : 0
     statusBarTop: frameOrigin.y + shadowPadding + floatingStatusBar.y
     popupBackdrop: contentArea
     signal aboutToShow
     signal shown
+
+    onActiveThemeChanged: Qt.callLater(root.restoreThemeFocus)
+
+    function restoreThemeFocus() {
+        if (root.active && Launcher.atRoot && !Launcher.hasOverlay && !Launcher.alertModel.visible && !Launcher.actionPanel.open && !Launcher.footerPanel.open)
+            searchBar.focusInput();
+    }
 
     readonly property int _w: Launcher.overrideWidth || Config.windowWidth
     readonly property int _h: Launcher.overrideHeight || Config.windowHeight
@@ -149,7 +160,7 @@ LauncherWindowBase {
                 anchors.fill: parent
                 anchors.margins: root.appearance.contentInset
                 spacing: 0
-                visible: !Launcher.hasOverlay
+                visible: !root.activeTheme && !Launcher.hasOverlay
 
                 Item {
                     Layout.fillWidth: true
@@ -169,36 +180,64 @@ LauncherWindowBase {
                     id: contentViewport
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                }
+            }
 
-                    Item {
+            Item {
+                id: themeViewport
+                anchors.fill: parent
+                anchors.margins: root.appearance.contentInset
+                visible: root.activeTheme !== null
+
+                Binding {
+                    target: root.activeTheme?.layoutItem ?? null
+                    property: "parent"
+                    value: themeViewport
+                }
+
+                Binding {
+                    target: root.activeTheme?.layoutItem ?? null
+                    property: "width"
+                    value: themeViewport.width
+                }
+
+                Binding {
+                    target: root.activeTheme?.layoutItem ?? null
+                    property: "height"
+                    value: themeViewport.height
+                }
+            }
+
+            Item {
+                id: scrollViewport
+                parent: root.activeTheme?.resultsRegion ?? contentViewport
+                anchors.fill: parent
+                anchors.bottomMargin: !root.activeTheme && (root.contentEffect === null || !root.appearance.floatingStatusBar) && floatingStatusBar.visible ? floatingStatusBar.height - root.appearance.contentInset : 0
+                clip: true
+
+                Item {
+                    id: contentArea
+                    objectName: "contentArea"
+                    width: scrollViewport.width
+                    height: !root.activeTheme && root.appearance.floatingStatusBar ? contentViewport.height : scrollViewport.height
+                    layer.enabled: !root.activeTheme && root.contentEffect !== null
+                    layer.effect: root.contentEffect
+
+                    StackView {
+                        id: commandStack
                         anchors.fill: parent
-                        anchors.bottomMargin: (root.contentEffect === null || !root.appearance.floatingStatusBar) && floatingStatusBar.visible ? floatingStatusBar.height - root.appearance.contentInset : 0
-                        clip: true
-
-                        Item {
-                            id: contentArea
-                            objectName: "contentArea"
-                            width: contentViewport.width
-                            height: root.appearance.floatingStatusBar ? contentViewport.height : parent.height
-                            layer.enabled: root.contentEffect !== null
-                            layer.effect: root.contentEffect
-
-                            StackView {
-                                id: commandStack
-                                anchors.fill: parent
-                                visible: !Launcher.compacted
-                            }
-                        }
+                        visible: !Launcher.compacted
                     }
                 }
             }
 
             Loader {
                 id: searchBar
-                x: root.appearance.contentInset
-                y: root.appearance.contentInset
-                width: parent.width - 2 * root.appearance.contentInset
-                height: root.headerHeight
+                parent: root.activeTheme?.searchRegion ?? content
+                x: root.activeTheme ? 0 : root.appearance.contentInset
+                y: root.activeTheme ? 0 : root.appearance.contentInset
+                width: root.activeTheme ? parent.width : parent.width - 2 * root.appearance.contentInset
+                height: root.activeTheme ? parent.height : root.headerHeight
                 visible: root.headerVisible && !Launcher.hasOverlay
                 enabled: !Launcher.alertModel.visible
                 active: root.pageHeader === null
@@ -228,14 +267,26 @@ LauncherWindowBase {
                 }
             }
 
-            Loader {
-                id: floatingStatusBar
-                visible: !Launcher.compacted && !Launcher.hasOverlay && (root.pageFooter !== null || Launcher.statusBarVisible)
+            HorizontalLoadingBar {
+                parent: root.activeTheme?.searchRegion ?? content
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: root.pageFooter?.implicitHeight ?? (item as Item)?.implicitHeight ?? 0
-                active: Launcher.statusBarVisible && root.pageFooter === null
+                height: 1
+                visible: root.activeTheme !== null && Launcher.searchVisible
+                loading: Launcher.isLoading
+                dividerVisible: root.appearance.searchDividerVisible
+            }
+
+            Loader {
+                id: floatingStatusBar
+                parent: root.activeTheme?.footerRegion ?? content
+                visible: !Launcher.compacted && !Launcher.hasOverlay && (root.pageFooter !== null || root.showStandardFooter)
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: root.activeTheme?.footerRegion ? parent.height : (root.pageFooter?.implicitHeight ?? (item as Item)?.implicitHeight ?? 0)
+                active: root.showStandardFooter && root.pageFooter === null
                 sourceComponent: root.statusBarComponent
 
                 Binding {
@@ -253,6 +304,13 @@ LauncherWindowBase {
                     when: root.pageFooter !== null
                     restoreMode: Binding.RestoreBindingOrValue
                 }
+            }
+
+            Item {
+                id: bottomPopupAnchor
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
             }
 
             SourceBlendRect {
@@ -277,14 +335,14 @@ LauncherWindowBase {
 
             ActionPanelPopover {
                 id: actionPanelPopover
-                parent: (floatingStatusBar.item as LauncherStatusBar)?.popupAnchor ?? floatingStatusBar
+                parent: root.footerPopupAnchor
                 controller: Launcher.actionPanel
                 maxHeight: Math.round(frame.height * 0.55)
             }
 
             ActionPanelPopover {
                 id: footerMenuPopover
-                parent: (floatingStatusBar.item as LauncherStatusBar)?.popupAnchor ?? floatingStatusBar
+                parent: root.footerPopupAnchor
                 controller: Launcher.footerPanel
                 alignLeft: true
                 maxHeight: Math.round(frame.height * 0.55)
