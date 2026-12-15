@@ -2,111 +2,76 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Vicinae
 
-GenericListView {
-    id: searchListView
-    required property var cmdModel
-    model: cmdModel
-    listModel: cmdModel
-    autoWireModel: true
-    selectFirstOnReset: cmdModel.selectFirstOnReset
-    suppressEmpty: Launcher.isLoading
+Item {
+    id: root
+    required property SectionListModel cmdModel
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? fallbackAppearance
+    readonly property string flow: appearance.resultsStyle.flow ?? "vertical"
+    readonly property GenericListView vertical: view.item as GenericListView
+    readonly property LauncherFlowView alternate: view.item as LauncherFlowView
 
-    delegate: Loader {
-        id: delegateLoader
-        width: ListView.view.width
+    function moveUp() {
+        return root.vertical?.moveUp() ?? root.alternate?.moveUp() ?? false;
+    }
+    function moveDown() {
+        return root.vertical?.moveDown() ?? root.alternate?.moveDown() ?? false;
+    }
+    function moveLeft() {
+        return root.alternate?.moveLeft() ?? false;
+    }
+    function moveRight() {
+        return root.alternate?.moveRight() ?? false;
+    }
+    function moveSectionUp() {
+        return root.vertical?.moveSectionUp() ?? root.alternate?.moveSection(-1) ?? false;
+    }
+    function moveSectionDown() {
+        return root.vertical?.moveSectionDown() ?? root.alternate?.moveSection(1) ?? false;
+    }
 
-        required property int index
-        required property bool isSection
-        required property bool isSelectable
-        required property int quickAccessIndex
-        required property string sectionName
-        required property string title
-        required property string subtitle
-        required property string iconSource
-        required property string alias
-        required property var shortcutTokens
-        required property bool isActive
-        required property string accessoryText
-        required property string accessoryColor
-        required property bool isCalculator
-        required property string calcQuestion
-        required property string calcQuestionUnit
-        required property string calcAnswer
-        required property string calcAnswerUnit
-        required property bool isFile
-        required property bool isColor
-        required property string colorValue
-        required property string colorNotation
-        required property bool isDraggable
+    LauncherAppearance {
+        id: fallbackAppearance
+    }
 
-        sourceComponent: {
-            if (isSection)
-                return sectionComponent;
-            if (isCalculator)
-                return calculatorComponent;
-            if (isColor)
-                return colorComponent;
-            return itemComponent;
-        }
+    Loader {
+        id: view
+        anchors.fill: parent
+        sourceComponent: root.flow === "vertical" ? verticalView : alternateView
+    }
 
-        Component {
-            id: sectionComponent
-            SectionHeader {
-                width: delegateLoader.width
-                text: delegateLoader.sectionName
+    Component {
+        id: verticalView
+        GenericListView {
+            model: root.cmdModel
+            listModel: root.cmdModel
+            autoWireModel: true
+            preserveSelectionOnAttach: true
+            selectFirstOnReset: root.cmdModel.selectFirstOnReset
+            suppressEmpty: Launcher.isLoading
+
+            delegate: RootSearchResult {
+                width: ListView.view.width
+                sourceRow: index
+                listModel: root.cmdModel
             }
         }
+    }
 
-        Component {
-            id: calculatorComponent
-            CalculatorResultDelegate {
-                width: delegateLoader.width
-                calcQuestion: delegateLoader.calcQuestion
-                calcQuestionUnit: delegateLoader.calcQuestionUnit
-                calcAnswer: delegateLoader.calcAnswer
-                calcAnswerUnit: delegateLoader.calcAnswerUnit
-                quickAccessIndex: delegateLoader.quickAccessIndex
-                selected: searchListView.currentIndex === delegateLoader.index
-                onClicked: searchListView.currentIndex = delegateLoader.index
-                onActivated: searchListView.itemActivated(delegateLoader.index)
-            }
-        }
+    Component {
+        id: alternateView
+        LauncherFlowView {
+            id: flowView
+            listModel: root.cmdModel
+            appearance: root.appearance
+            flow: root.flow
 
-        Component {
-            id: colorComponent
-            ColorResultDelegate {
-                width: delegateLoader.width
-                colorInput: delegateLoader.title
-                colorValue: delegateLoader.colorValue
-                colorNotation: delegateLoader.colorNotation
-                quickAccessIndex: delegateLoader.quickAccessIndex
-                selected: searchListView.currentIndex === delegateLoader.index
-                onClicked: searchListView.currentIndex = delegateLoader.index
-                onActivated: searchListView.itemActivated(delegateLoader.index)
-            }
-        }
-
-        Component {
-            id: itemComponent
-            ListItemDelegate {
-                width: delegateLoader.width
-                itemTitle: delegateLoader.title
-                itemSubtitle: delegateLoader.subtitle
-                itemIconSource: delegateLoader.iconSource
-                itemAlias: delegateLoader.alias
-                itemShortcutTokens: delegateLoader.shortcutTokens
-                itemIsActive: delegateLoader.isActive
-                itemAccessory: delegateLoader.accessoryText
-                itemAccessoryColor: delegateLoader.accessoryColor
-                quickAccessIndex: delegateLoader.quickAccessIndex
-                selected: searchListView.currentIndex === delegateLoader.index
-                draggable: delegateLoader.isDraggable
-                onClicked: searchListView.currentIndex = delegateLoader.index
-                onActivated: searchListView.itemActivated(delegateLoader.index)
-                onDragRequested: function (source) {
-                    searchListView.currentIndex = delegateLoader.index;
-                    searchListView.cmdModel.startDrag(delegateLoader.index, source);
-                }
+            delegate: RootSearchResult {
+                width: flowView.cellContentWidth
+                height: flowView.cellContentHeight
+                sourceRow: flowView.sourceRow(index)
+                listModel: root.cmdModel
+                iconOnly: root.appearance.resultsStyle.iconsOnly ?? false
+                inlineQuickAccess: true
             }
         }
     }

@@ -4,12 +4,14 @@
 #include <QPointer>
 #include <QSaveFile>
 #include <QSignalSpy>
+#include <QStandardItemModel>
 #include <QTemporaryDir>
 #include <QTest>
 
 #include "launcher-theme-loader.hpp"
 #include "launcher-theme.hpp"
 #include "launcher-visual-slot.hpp"
+#include "ui/views/launcher-flow-model.hpp"
 
 namespace {
 constexpr auto THEME = R"(
@@ -38,6 +40,27 @@ class LauncherThemeTest : public QObject {
   Q_OBJECT
 
 private slots:
+  void mapsFlowRowsAndTraversesGrid() {
+    constexpr int SELECTABLE_ROLE = Qt::UserRole + 1;
+    QStandardItemModel source(7, 1);
+    source.setItemRoleNames({{SELECTABLE_ROLE, QByteArrayLiteral("isSelectable")}});
+    for (int row = 0; row < source.rowCount(); ++row)
+      source.setData(source.index(row, 0), row != 0 && row != 4, SELECTABLE_ROLE);
+    LauncherFlowModel flow;
+    flow.setSourceModel(&source);
+    QCOMPARE(flow.rowCount(), 5);
+    QCOMPARE(flow.sourceRow(0), 1);
+    QCOMPARE(flow.sourceRow(3), 5);
+    QCOMPARE(flow.resultRow(4), -1);
+    QCOMPARE(flow.resultRow(6), 4);
+    QCOMPARE(flow.neighbor(-1, 1, 0, 3), 0);
+    QCOMPARE(flow.neighbor(2, 1, 0, 3), 2);
+    QCOMPARE(flow.neighbor(1, 0, 1, 3), 4);
+    QCOMPARE(flow.neighbor(2, 0, 1, 3), 4);
+    QCOMPARE(flow.neighbor(4, 0, -1, 3), 1);
+    QCOMPARE(flow.neighbor(3, -1, 0, 5), 2);
+  }
+
   void exposesRegions() {
     QTemporaryDir directory;
     QVERIFY(directory.isValid());

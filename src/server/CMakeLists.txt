@@ -1456,6 +1456,8 @@ set(VICINAE_QML_FILES
 	src/ui/qml/list/HoverResetOnModelChange.qml
 	src/ui/qml/list/HoverResetOnShow.qml
 	src/ui/qml/views/RootSearchList.qml
+	src/ui/qml/views/LauncherFlowView.qml
+	src/ui/qml/views/RootSearchResult.qml
 	src/ui/qml/list/ListItemDelegate.qml
 	src/ui/qml/list/ListAccessory.qml
 	src/ui/qml/list/ListAccessoryRow.qml
@@ -1691,6 +1693,8 @@ foreach(qml_file IN LISTS VICINAE_QML_FILES)
 endforeach()
 
 set(VICINAE_QML_SOURCES
+	src/ui/views/launcher-flow-model.hpp
+	src/ui/views/launcher-flow-model.cpp
 	src/ui/customization/launcher-visual-slot.hpp
 	src/ui/customization/launcher-visual-slot.cpp
 	src/ui/windows/notes-window-controller.hpp
@@ -1948,9 +1952,12 @@ if(BUILD_TESTS)
 	find_package(Qt6 REQUIRED COMPONENTS Test)
 	qt_add_executable(vicinae-launcher-theme-tests
 		tests/launcher-theme.cpp
+		src/ui/views/launcher-flow-model.hpp
+		src/ui/views/launcher-flow-model.cpp
 		src/ui/customization/launcher-visual-slot.hpp
 		src/ui/customization/launcher-visual-slot.cpp
 	)
+	target_include_directories(vicinae-launcher-theme-tests PRIVATE src)
 	target_link_libraries(vicinae-launcher-theme-tests PRIVATE vicinae-ui vicinae-uiplugin Qt6::Test)
 	qt_add_executable(vicinae-notes-tests
 		tests/notes-invariants.cpp
