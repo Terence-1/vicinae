@@ -9,7 +9,9 @@ Item {
     property real availableWidth: 0
     property bool showIcon: true
     property color textColor: Theme.textMuted
+    property color hoverBackground: Theme.listItemHoverBg
     property string fontFamily: Theme.fontFamily
+    property real fontSize: Theme.smallerFontSize
 
     signal clicked
 
@@ -26,7 +28,7 @@ Item {
         width: root.buttonSize
         height: root.buttonSize
         radius: 6
-        color: Theme.listItemHoverBg
+        color: root.hoverBackground
     }
 
     Row {
@@ -49,7 +51,7 @@ Item {
             text: Launcher.navigationTitle
             color: root.textColor
             font.family: root.fontFamily
-            font.pointSize: Theme.smallerFontSize
+            font.pointSize: root.fontSize
             elide: Text.ElideRight
             width: Math.max(0, root.availableWidth - (navIcon.visible ? navIcon.width + row.spacing : 0))
             anchors.verticalCenter: parent.verticalCenter

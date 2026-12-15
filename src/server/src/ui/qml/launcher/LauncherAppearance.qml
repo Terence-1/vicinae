@@ -94,6 +94,9 @@ QtObject {
             hover: popupStyle.hover ?? resultsStyle.hover ?? palette.hover,
             selectedText: resultsStyle.selectedText ?? palette.selectedText,
             foreground: palette.foreground,
+            muted: palette.muted,
+            fontFamily: typography.family,
+            fontSize: typography.pointSize,
             rowHeight: resultsStyle.height,
             rowRadius: resultsStyle.radius,
             rowInset: resultsStyle.inset

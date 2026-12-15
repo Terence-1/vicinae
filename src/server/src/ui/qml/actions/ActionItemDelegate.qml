@@ -69,7 +69,7 @@ Item {
 
             ViciImage {
                 anchors.fill: parent
-                source: root.iconSource
+                source: root.appearanceOverrides.foreground !== undefined && root.iconSource.startsWith("icon://builtin/") ? Img.parse(root.iconSource).withFillColor(root.foreground) : root.iconSource
             }
         }
 
@@ -82,7 +82,8 @@ Item {
                     return itemBackground.selectedText;
                 return root.foreground;
             }
-            font.pointSize: Theme.regularFontSize
+            font.family: root.appearanceOverrides.fontFamily ?? Theme.fontFamily
+            font.pointSize: root.appearanceOverrides.fontSize ?? Theme.regularFontSize
             elide: Text.ElideRight
             maximumLineCount: 1
             Layout.fillWidth: true

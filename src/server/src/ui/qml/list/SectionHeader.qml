@@ -21,8 +21,9 @@ Item {
         anchors.rightMargin: root.leftPadding
         anchors.verticalCenter: parent.verticalCenter
         text: root.text
-        color: Theme.textMuted
-        font.pointSize: Theme.smallerFontSize
+        color: root.appearance.muted
+        font.family: root.appearance.fontFamily
+        font.pointSize: root.appearance.typography.pointSize ?? Theme.smallerFontSize
         font.weight: Font.DemiBold
         elide: Text.ElideRight
     }

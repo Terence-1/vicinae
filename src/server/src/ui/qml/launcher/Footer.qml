@@ -23,7 +23,9 @@ Item {
                 availableWidth: parent.width
                 anchors.verticalCenter: parent.verticalCenter
                 textColor: root.appearance.footerStyle.foreground ?? root.appearance.muted
+                hoverBackground: root.appearance.palette.hover ?? Theme.listItemHoverBg
                 fontFamily: root.appearance.fontFamily
+                fontSize: root.appearance.typography.pointSize ?? Theme.smallerFontSize
                 onClicked: Launcher.openFooterMenu()
             }
 
@@ -43,7 +45,9 @@ Item {
             highlighted: true
             labelColor: root.appearance.footerForeground
             inactiveLabelColor: root.appearance.footerStyle.foreground ?? root.appearance.muted
+            hoverBackground: root.appearance.palette.hover ?? Config.withAlpha(Theme.listItemHoverBg, Config.windowOpacity)
             fontFamily: root.appearance.fontFamily
+            fontSize: root.appearance.typography.pointSize ?? Theme.smallerFontSize
             onClicked: Launcher.actionPanel.executePrimaryAction()
         }
 
@@ -73,7 +77,9 @@ Item {
             backgrounded: Launcher.actionPanel.open
             labelColor: root.appearance.footerForeground
             inactiveLabelColor: root.appearance.footerStyle.foreground ?? root.appearance.muted
+            hoverBackground: root.appearance.palette.hover ?? Config.withAlpha(Theme.listItemHoverBg, Config.windowOpacity)
             fontFamily: root.appearance.fontFamily
+            fontSize: root.appearance.typography.pointSize ?? Theme.smallerFontSize
             onClicked: Launcher.actionPanel.toggle(true)
         }
     }
