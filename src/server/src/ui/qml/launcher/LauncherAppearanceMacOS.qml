@@ -14,7 +14,7 @@ LauncherAppearance {
     defaultRowLeftPadding: 14
     defaultRowRightPadding: 16
     rowTextSpacing: 10
-    sectionHeaderHeight: 24
+    defaultSectionHeaderHeight: 24
     defaultSelectedText: Config.blurEnabled ? Theme.foreground : Theme.listItemSelectionFg
     defaultSelectedSecondaryText: Config.blurEnabled ? Theme.textMuted : Theme.listItemSecondarySelectionFg
     defaultHoveredText: Config.blurEnabled ? Theme.foreground : Theme.listItemHoverFg

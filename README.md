@@ -123,6 +123,42 @@ Component overrides take precedence over the shared palette and typography. The 
 
 Dimensions use logical pixels and font sizes use points. Set dimensions on `LauncherRegion` when a specific custom layout needs different geometry.
 
+#### Replace result visuals
+
+Use `resultContent` to render a standard result row. Vicinae still handles selection, clicks, dragging, shortcuts, and accessibility. Add a `ResultIcon` where the built-in icon should appear, or omit it for a text-only row:
+
+```qml
+resultContent: LauncherVisual {
+    id: visual
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        spacing: 8
+
+        Text {
+            Layout.fillWidth: true
+            text: visual.presentation.title
+            textFormat: Text.PlainText
+            color: visual.presentation.foreground
+            font.family: visual.presentation.fontFamily
+            font.pointSize: visual.presentation.fontSize
+            elide: Text.ElideRight
+        }
+        ResultIcon {
+            visible: visual.presentation.hasIcon
+        }
+    }
+}
+```
+
+The read-only `presentation` provides `title`, `subtitle`, `alias`, `hasIcon`, `shortcutTokens`, `accessories`, `selected`, `hovered`, `active`, `foreground`, `muted`, `fontFamily`, and `fontSize`. Shortcut tokens and accessories carry a `text` value. Calculator and color results keep their dedicated renderers.
+
+The `sectionContent`, `emptyContent`, and `loadingContent` slots also take a `LauncherVisual`. Each receives `title`, `foreground`, `muted`, `fontFamily`, and `fontSize`; empty content also receives `description`. A command with its own empty view retains that view.
+
+In `style.results`, set `spacing` between rows, `sectionHeight` for section headings, or `sectionsVisible: false` to hide them. `scrollbarVisible: false` hides the scrollbar without disabling scrolling.
+
 ## Sponsors
 
 ### Gold sponsors

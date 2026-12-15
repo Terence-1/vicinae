@@ -69,6 +69,12 @@ LauncherWindowBase {
 
     Binding {
         target: root.appearance
+        property: "visuals"
+        value: Launcher.theme?.visuals ?? ({})
+    }
+
+    Binding {
+        target: root.appearance
         property: "hasBackground"
         value: (Launcher.theme?.backgroundItem ?? null) !== null
     }

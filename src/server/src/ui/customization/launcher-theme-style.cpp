@@ -8,7 +8,7 @@
 #include "launcher-theme-style.hpp"
 
 namespace {
-enum class Kind { Color, Text, Number, Pixels };
+enum class Kind { Color, Text, Number, Pixels, Flag };
 
 struct Field {
   const char *name;
@@ -69,6 +69,10 @@ constexpr auto RESULTS = std::to_array<Field>({
     {"paddingRight", Kind::Pixels, 0, 80},
     {"fontFamily", Kind::Text},
     {"fontSize", Kind::Number, 6, 36},
+    {"spacing", Kind::Pixels, 0, 32},
+    {"sectionHeight", Kind::Pixels, 12, 80},
+    {"sectionsVisible", Kind::Flag},
+    {"scrollbarVisible", Kind::Flag},
 });
 
 constexpr auto FOOTER = std::to_array<Field>({
@@ -102,6 +106,7 @@ constexpr auto GROUPS = std::to_array<Group>({
 });
 
 QVariant checkedValue(const Field &field, const QVariant &value) {
+  if (field.kind == Kind::Flag) return value.typeId() == QMetaType::Bool ? value : QVariant();
   if (field.kind == Kind::Color) {
     const auto color =
         value.typeId() == QMetaType::QColor ? value.value<QColor>() : QColor::fromString(value.toString());

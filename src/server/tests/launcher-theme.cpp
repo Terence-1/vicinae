@@ -1,5 +1,6 @@
 #include <QColor>
 #include <QFile>
+#include <QJSEngine>
 #include <QPointer>
 #include <QSaveFile>
 #include <QSignalSpy>
@@ -8,6 +9,7 @@
 
 #include "launcher-theme-loader.hpp"
 #include "launcher-theme.hpp"
+#include "launcher-visual-slot.hpp"
 
 namespace {
 constexpr auto THEME = R"(
@@ -114,6 +116,55 @@ LauncherTheme {
 
     const QByteArray invalid = QByteArray(STYLED).replace("borderWidth: 2", "borderWidth: -3");
     QVERIFY(writeTheme(path, invalid));
+    QTest::qWait(500);
+    QCOMPARE(loader.theme(), theme);
+  }
+
+  void validatesVisualSlotsBeforeReload() {
+    constexpr auto VISUALS = R"(
+import QtQuick
+import Vicinae.Ui
+
+LauncherTheme {
+    apiVersion: 2
+    resultContent: LauncherVisual {
+        id: row
+        Text { text: row.presentation.title }
+        ResultIcon { visible: row.presentation.hasIcon }
+    }
+    sectionContent: LauncherVisual {}
+    emptyContent: LauncherVisual {}
+    loadingContent: LauncherVisual {}
+}
+)";
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath(QStringLiteral("launcher.qml"));
+    QVERIFY(writeTheme(path, VISUALS));
+    LauncherThemeLoader loader(directory.path());
+    loader.setEnabled(true);
+    const auto *theme = loader.theme();
+    QVERIFY(theme);
+    QCOMPARE(theme->visuals().size(), 4);
+
+    QJSEngine host;
+    LauncherVisualSlot slot;
+    slot.setSize(QSizeF(500, 38));
+    const auto tokens = host.evaluate(QStringLiteral("[{text: 'Ctrl'}, {text: 'B'}]"));
+    slot.setPresentation({
+        {QStringLiteral("title"), QStringLiteral("Search Files")},
+        {QStringLiteral("hasIcon"), true},
+        {QStringLiteral("shortcutTokens"), QVariant::fromValue(tokens)},
+    });
+    const auto list = slot.presentation().value(QStringLiteral("shortcutTokens")).toList();
+    QCOMPARE(list.size(), 2);
+    QCOMPARE(list.front().toMap().value(QStringLiteral("text")).toString(), QStringLiteral("Ctrl"));
+    slot.setComponent(theme->visuals().value(QStringLiteral("resultContent")).value<QQmlComponent *>());
+    QVERIFY(slot.loaded());
+    QVERIFY(slot.iconSlot());
+
+    QVERIFY(
+        writeTheme(path, QByteArray(VISUALS).replace("emptyContent: LauncherVisual", "emptyContent: Item")));
     QTest::qWait(500);
     QCOMPARE(loader.theme(), theme);
   }
