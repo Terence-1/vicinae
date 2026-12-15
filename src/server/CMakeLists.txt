@@ -927,6 +927,8 @@ set(SRCS
 	src/ui/windows/onboarding-window.cpp
 	src/ui/settings/general-settings-model.hpp
 	src/ui/settings/general-settings-model.cpp
+	src/ui/settings/launcher-theme-settings-model.hpp
+	src/ui/settings/launcher-theme-settings-model.cpp
 	src/ui/settings/keybind-settings-model.hpp
 	src/ui/settings/keybind-settings-model.cpp
 	src/ui/settings/settings-sidebar-model.hpp
@@ -1616,6 +1618,7 @@ set(VICINAE_QML_FILES
 	src/ui/qml/settings/SettingsToggle.qml
 	src/ui/qml/settings/GeneralSettingsPage.qml
 	src/ui/qml/settings/AppearanceSettingsPage.qml
+	src/ui/qml/settings/LauncherThemeSettings.qml
 	src/ui/qml/settings/AdvancedSettingsPage.qml
 	src/ui/qml/settings/ShortcutsSettingsPage.qml
 	src/ui/qml/settings/ExtensionSettingsPage.qml

@@ -1,4 +1,5 @@
 #include <QColor>
+#include <QDir>
 #include <QFile>
 #include <QJSEngine>
 #include <QPointer>
@@ -67,6 +68,43 @@ private slots:
     invalid = geometry;
     invalid.insert(QStringLiteral("width"), QStringLiteral("110%"));
     QVERIFY(!validateLauncherStyle({{QStringLiteral("geometry"), invalid}}));
+  }
+
+  void loadsNamedThemesAndReportsFileLocations() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto themeDir = directory.filePath(QStringLiteral("themes/example"));
+    QVERIFY(QDir().mkpath(themeDir));
+    const auto path = QDir(themeDir).filePath(QStringLiteral("launcher.qml"));
+    QVERIFY(writeTheme(path, THEME));
+    const auto metadata = QDir(themeDir).filePath(QStringLiteral("metadata.json"));
+    QVERIFY(writeTheme(metadata, R"({"name":"Example theme","description":"Recorded metadata"})"));
+
+    LauncherThemeLoader loader(directory.path());
+    const auto entries = loader.entries();
+    const auto example = entries.last().toMap();
+    QCOMPARE(example.value(QStringLiteral("id")).toString(), QStringLiteral("user:example"));
+    QCOMPARE(example.value(QStringLiteral("displayName")).toString(), QStringLiteral("Example theme"));
+    for (const auto &value : entries) {
+      const auto entry = value.toMap();
+      const auto id = entry.value(QStringLiteral("id")).toString();
+      if (!id.startsWith(u"builtin:")) continue;
+      QVERIFY(!entry.value(QStringLiteral("preview")).toUrl().isEmpty());
+      loader.select(true, id);
+      QVERIFY2(loader.theme(), qPrintable(loader.diagnostic()));
+    }
+    QCOMPARE(entries.size(), 7);
+
+    loader.select(true, QStringLiteral("user:example"));
+    const auto *valid = loader.theme();
+    QVERIFY(valid);
+    QVERIFY(writeTheme(path, "import Vicinae.Ui\nLauncherTheme {\n    apiVersion: ;\n}\n"));
+    loader.reload();
+    QCOMPARE(loader.theme(), valid);
+    QVERIFY(loader.diagnostic().contains(QStringLiteral("launcher.qml:3")));
+    loader.select(false, QStringLiteral("local"));
+    QVERIFY(!loader.theme());
+    QVERIFY(loader.diagnostic().isEmpty());
   }
 
   void mapsFlowRowsAndTraversesGrid() {

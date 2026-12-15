@@ -16,3 +16,10 @@ target_sources(vicinae-ui PRIVATE
 target_include_directories(vicinae-ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(vicinae-ui PUBLIC Qt6::Quick)
 target_compile_features(vicinae-ui PUBLIC cxx_std_23)
+
+file(GLOB_RECURSE launcher_theme_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/themes/*")
+qt_add_resources(vicinae-ui "vicinae_launcher_themes"
+	PREFIX "/vicinae/launcher-themes"
+	BASE "${CMAKE_CURRENT_SOURCE_DIR}/themes"
+	FILES ${launcher_theme_files}
+)

@@ -124,6 +124,7 @@
 #include "ui/windows/notes-window-controller.hpp"
 #include "services/tray/tray-service.hpp"
 #include "ui/windows/launcher-window.hpp"
+#include "ui/customization/launcher-theme-loader.hpp"
 #include "ui/windows/onboarding-window.hpp"
 #include "utils.hpp"
 #include "vicinae.hpp"
@@ -522,11 +523,12 @@ int startServer(const ServerLaunchOptions &launchOpts) {
 
   FaviconService::initialize(new FaviconService(Omnicast::dataDir() / "favicon"));
   QGuiApplication::setQuitOnLastWindowClosed(false);
+  LauncherThemeLoader launcherThemes(QString::fromStdU16String((Omnicast::configDir() / "ui").u16string()));
   ApplicationContext ctx;
 
   ctx.navigation = std::make_unique<NavigationController>(ctx);
   ctx.overlay = std::make_unique<OverlayController>(&ctx);
-  ctx.settings = std::make_unique<SettingsController>(ctx);
+  ctx.settings = std::make_unique<SettingsController>(ctx, launcherThemes);
   ctx.services = ServiceRegistry::instance();
   ctx.chat = std::make_unique<ChatWindowController>(ctx);
   ctx.aiCommands = std::make_unique<AiCommandRunner>(ctx);
@@ -726,7 +728,7 @@ int startServer(const ServerLaunchOptions &launchOpts) {
 
   configChanged(cfgService->value(), {});
 
-  LauncherWindow const qmlWindow(ctx);
+  LauncherWindow const qmlWindow(ctx, launcherThemes);
 
   ctx.navigation->launch(std::make_shared<RootCommand>());
 

@@ -108,12 +108,11 @@ private:
 
 } // namespace
 
-LauncherWindow::LauncherWindow(ApplicationContext &ctx, QObject *parent)
+LauncherWindow::LauncherWindow(ApplicationContext &ctx, LauncherThemeLoader &themes, QObject *parent)
     : QObject(parent), m_ctx(ctx), m_actionPanel(new ActionPanelController(ctx, this)),
       m_footerPanel(new ActionPanelController(ctx, this)),
       m_alertModel(new AlertModel(*ctx.navigation, this)), m_configBridge(new ConfigBridge(this)),
-      m_themeLoader(new LauncherThemeLoader(
-          QString::fromStdU16String((Omnicast::configDir() / "ui").u16string()), this)) {
+      m_themeLoader(themes) {
 
 #ifndef Q_OS_MACOS
   // Ensure Wayland app_id / X11 WM_CLASS is "vicinae"
@@ -131,10 +130,11 @@ LauncherWindow::LauncherWindow(ApplicationContext &ctx, QObject *parent)
 
   auto *services = m_ctx.services;
   const auto loadTheme = [this, cfg = services->config()] {
-    m_themeLoader->setEnabled(cfg->value().launcherWindow.customUi &&
-                              !qEnvironmentVariableIsSet("VICINAE_DISABLE_CUSTOM_UI"));
+    const auto &window = cfg->value().launcherWindow;
+    m_themeLoader.select(window.customUi && !qEnvironmentVariableIsSet("VICINAE_DISABLE_CUSTOM_UI"),
+                         QString::fromStdString(window.customTheme));
   };
-  connect(m_themeLoader, &LauncherThemeLoader::changed, this, &LauncherWindow::themeChanged);
+  connect(&m_themeLoader, &LauncherThemeLoader::changed, this, &LauncherWindow::themeChanged);
   connect(services->config(), &config::Manager::configChanged, this, loadTheme);
   loadTheme();
   connect(services->ai(), &AI::Service::modelsChanged, this, &LauncherWindow::refreshQuickAIAvailability);
@@ -1108,7 +1108,7 @@ void LauncherWindow::setExclusiveFocus(bool exclusive) {
   }
 }
 
-LauncherTheme *LauncherWindow::theme() const { return m_themeLoader->theme(); }
+LauncherTheme *LauncherWindow::theme() const { return m_themeLoader.theme(); }
 
 void LauncherWindow::applyWindowConfig() {
   if (!m_window) return;
