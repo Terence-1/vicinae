@@ -2,6 +2,7 @@
 #include "ui/qml-engine-scope.hpp"
 #include "common/context.hpp"
 #include "ui/image/image-url.hpp"
+#include "ui/customization/launcher-theme.hpp"
 #include "ui/windows/launcher-placement.hpp"
 #include <QObject>
 #include <QQmlApplicationEngine>
@@ -29,6 +30,7 @@ class QScreen;
 class BaseView;
 class DialogContentWidget;
 class QKeyEvent;
+class LauncherThemeLoader;
 
 class LauncherWindow : public QObject {
   Q_OBJECT
@@ -85,9 +87,11 @@ private:
   Q_PROPERTY(QVariantList dragGuideYs READ dragGuideYs NOTIFY dragOverlayChanged)
   Q_PROPERTY(int dragActiveAnchor READ dragActiveAnchor NOTIFY dragActiveAnchorChanged)
   Q_PROPERTY(bool filePicking READ filePicking NOTIFY filePickingChanged)
+  Q_PROPERTY(LauncherTheme *theme READ theme NOTIFY themeChanged)
+  Q_PROPERTY(QSize themeWorkArea READ themeWorkArea NOTIFY themeWorkAreaChanged)
 
 public:
-  explicit LauncherWindow(ApplicationContext &ctx, QObject *parent = nullptr);
+  explicit LauncherWindow(ApplicationContext &ctx, LauncherThemeLoader &themes, QObject *parent = nullptr);
 
   bool atRoot() const { return m_atRoot; }
   bool canAskAI() const { return m_canAskAI; }
@@ -128,7 +132,11 @@ public:
   int lsKeyboardInteractivity() const { return m_lsKeyboardInteractivity; }
   bool canPositionWindow() const;
   bool commandHeld() const { return m_commandHeld; }
+  LauncherTheme *theme() const;
+  QSize themeWorkArea() const { return m_themeWorkArea; }
 
+  Q_INVOKABLE static int themeDimension(const QVariantMap &geometry, bool horizontal, int fallback,
+                                        int available, qreal implicitSize);
   Q_INVOKABLE void expand();
   Q_INVOKABLE static bool foregroundLent();
   Q_INVOKABLE void forwardSearchText(const QString &text);
@@ -188,6 +196,8 @@ signals:
   void dragActiveAnchorChanged();
   void filePickingChanged();
   void rootSearchChanged();
+  void themeChanged();
+  void themeWorkAreaChanged();
 
 private:
   bool eventFilter(QObject *obj, QEvent *event) override;
@@ -204,6 +214,8 @@ private:
   void tryCompaction();
   void applyWindowConfig();
   void applyShowPlacement();
+  QVariantMap themeGeometry() const;
+  QScreen *placementScreen(const QVariantMap &geometry) const;
   void saveWindowPosition();
   void computeDragAnchors(QScreen *screen);
   void updateActiveDragAnchor(QPoint windowPos);
@@ -219,10 +231,12 @@ private:
   ActionPanelController *m_footerPanel;
   AlertModel *m_alertModel = nullptr;
   ConfigBridge *m_configBridge;
+  LauncherThemeLoader &m_themeLoader;
 
   QQmlApplicationEngine m_engine;
   QQuickWindow *m_window = nullptr;
   std::unique_ptr<LauncherPlacement> m_placement;
+  QSize m_themeWorkArea;
   QString m_defaultWindowTitle;
   QString m_pendingWindowTitle;
   bool m_compacted = false;

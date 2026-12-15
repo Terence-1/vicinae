@@ -7,6 +7,8 @@ SourceBlendRect {
     radius: control?.radius ?? 0
     backgroundColor: Config.blurEnabled ? "transparent" : Config.withAlpha(Theme.popoverBackground, control?.backgroundOpacity ?? 0)
     color: {
+        if (control?.stateFill !== undefined)
+            return control.stateFill;
         if (Config.blurEnabled)
             return control?.selected ? MaterialColorsMacOS.selection(true) : control?.hovered ? MaterialColorsMacOS.hover : "transparent";
         const fill = control?.selected ? Theme.listItemSelectionBg : control?.hovered ? Theme.listItemHoverBg : Theme.popoverBackground;

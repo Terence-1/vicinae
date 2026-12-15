@@ -33,6 +33,8 @@ Item {
     readonly property bool _showDetail: root.detailComponent !== null && root.detailVisible
     readonly property bool _empty: listView.count === 0
     readonly property bool _awaitingData: root.listModel && root.listModel.awaitingData === true
+    readonly property LauncherAppearance launcherAppearance: (root.Window.window as LauncherWindow)?.appearance ?? null
+    readonly property bool _showEmpty: root._empty && !root.suppressEmpty && !root._awaitingData
 
     // When true, GenericListView auto-wires common model signals:
     //  - onModelReset → selectFirst + setSelectedIndex
@@ -40,6 +42,7 @@ Item {
     //  - onItemActivated → activateSelected
     // Consumers only need to set listModel; no Connections block required.
     property bool autoWireModel: false
+    property bool preserveSelectionOnAttach: false
 
     // When false, onModelReset preserves the current selection index
     // instead of jumping to the first item. Useful for data refreshes
@@ -152,11 +155,17 @@ Item {
         listView.currentIndex = root.listModel.nextSelectableIndex(-1, 1);
     }
 
-    onListModelChanged: {
-        if (root.autoWireModel && root.listModel && listView.count > 0) {
+    function selectOnAttach() {
+        if (root.preserveSelectionOnAttach && root.listModel.selectedIndex >= 0)
+            listView.currentIndex = root.listModel.selectedIndex;
+        else
             root.selectFirst();
-            root.listModel.setSelectedIndex(listView.currentIndex);
-        }
+        root.listModel.setSelectedIndex(listView.currentIndex);
+    }
+
+    onListModelChanged: {
+        if (root.autoWireModel && root.listModel && listView.count > 0)
+            root.selectOnAttach();
     }
 
     Connections {
@@ -221,6 +230,7 @@ Item {
                 id: listView
                 anchors.fill: parent
                 clip: true
+                spacing: root.launcherAppearance?.resultsStyle.spacing ?? 0
                 reuseItems: true
                 cacheBuffer: 200
                 interactive: false
@@ -244,14 +254,12 @@ Item {
 
                 onCurrentIndexChanged: root.itemSelected(currentIndex)
                 onCountChanged: {
-                    if (root.autoWireModel && root.listModel && currentIndex < 0 && count > 0) {
-                        root.selectFirst();
-                        root.listModel.setSelectedIndex(currentIndex);
-                    }
+                    if (root.autoWireModel && root.listModel && currentIndex < 0 && count > 0)
+                        root.selectOnAttach();
                 }
 
                 ScrollBar.vertical: ViciScrollBar {
-                    policy: viewport.scrollable ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                    policy: root.launcherAppearance?.resultsStyle.scrollbarVisible !== false && viewport.scrollable ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
                 }
             }
 
@@ -281,9 +289,46 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: root._empty && !root.suppressEmpty && !root._awaitingData
+        active: root._showEmpty && !customEmpty.loaded
         visible: active
         sourceComponent: root.emptyViewComponent ? root.emptyViewComponent : defaultEmptyView
+    }
+
+    LauncherVisualSlot {
+        id: customEmpty
+        anchors.fill: parent
+        visible: loaded
+        enabled: false
+        Accessible.role: Accessible.StaticText
+        Accessible.name: root.emptyTitle
+        Accessible.description: root.emptyDescription
+        component: root._showEmpty && !root.emptyViewComponent ? (root.launcherAppearance?.visuals.emptyContent ?? null) : null
+        presentation: ({
+                title: root.emptyTitle,
+                description: root.emptyDescription,
+                foreground: root.launcherAppearance?.foreground ?? Theme.foreground,
+                muted: root.launcherAppearance?.muted ?? Theme.textMuted,
+                fontFamily: root.launcherAppearance?.fontFamily ?? Theme.fontFamily,
+                fontSize: root.launcherAppearance?.fontSize ?? Theme.regularFontSize
+            })
+    }
+
+    LauncherVisualSlot {
+        id: customLoading
+        anchors.fill: parent
+        visible: loaded
+        enabled: false
+        readonly property string title: qsTr("Loading…")
+        Accessible.role: Accessible.StaticText
+        Accessible.name: title
+        component: root.launcherAppearance && root._empty && (root._awaitingData || (root.suppressEmpty && Launcher.isLoading)) ? (root.launcherAppearance.visuals.loadingContent ?? null) : null
+        presentation: ({
+                title: customLoading.title,
+                foreground: root.launcherAppearance?.foreground ?? Theme.foreground,
+                muted: root.launcherAppearance?.muted ?? Theme.textMuted,
+                fontFamily: root.launcherAppearance?.fontFamily ?? Theme.fontFamily,
+                fontSize: root.launcherAppearance?.fontSize ?? Theme.regularFontSize
+            })
     }
 
     Component {

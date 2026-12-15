@@ -4,12 +4,13 @@
 #include "common/context.hpp"
 
 class SettingsWindow;
+class LauncherThemeLoader;
 
 class SettingsController : public QObject {
   Q_OBJECT
 
 public:
-  SettingsController(ApplicationContext &ctx);
+  SettingsController(ApplicationContext &ctx, LauncherThemeLoader &themes);
   ~SettingsController();
 
   void openWindow();
@@ -24,6 +25,7 @@ private:
   void destroySettingsWindow();
 
   ApplicationContext &m_ctx;
+  LauncherThemeLoader &m_themes;
   SettingsWindow *m_window = nullptr;
   bool m_isClosing = false;
 };

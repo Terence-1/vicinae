@@ -9,7 +9,8 @@ Item {
     property url baseUrl
     property int contentPadding: 12
     property int topPadding: contentPadding
-    property string fontFamily: ""
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
+    property string fontFamily: appearance?.typography.family ?? ""
     implicitHeight: view.contentHeight
     property alias contentHeight: view.contentHeight
 
@@ -32,6 +33,7 @@ Item {
         contentPadding: root.contentPadding
         topPadding: root.topPadding
         fontFamily: root.fontFamily
+        fontSize: root.appearance?.fontSize ?? Theme.regularFontSize
     }
 
     onMarkdownChanged: mdModel.setMarkdown(markdown)

@@ -5,7 +5,8 @@
 #include "ui/windows/settings-window.hpp"
 #include <QTimer>
 
-SettingsController::SettingsController(ApplicationContext &ctx) : m_ctx(ctx) {}
+SettingsController::SettingsController(ApplicationContext &ctx, LauncherThemeLoader &themes)
+    : m_ctx(ctx), m_themes(themes) {}
 
 SettingsController::~SettingsController() {
   if (m_window) m_window->deleteLater();
@@ -60,7 +61,7 @@ void SettingsController::openToolPreferences(const EntrypointId &id) {
 
 void SettingsController::createSettingsWindow() {
   if (m_window) return;
-  m_window = new SettingsWindow(m_ctx);
+  m_window = new SettingsWindow(m_ctx, m_themes);
 }
 
 void SettingsController::destroySettingsWindow() {

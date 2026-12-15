@@ -5,12 +5,13 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Effects
 import Vicinae
+import Vicinae.Ui as Ui
 
 LauncherWindowBase {
     id: root
 
-    property int cornerRadius: Config.borderRounding
-    property bool blurEnabled: Config.blurEnabled
+    property int cornerRadius: appearance.windowRadius
+    property bool blurEnabled: appearance.windowStyle.blur ?? Config.blurEnabled
     property bool shadowEnabled: shadowPadding > 0
     property color csdShadowColor: Config.withAlpha(Theme.csdShadowColor, Theme.csdShadowColor.a * Config.windowOpacity)
     property bool nativeChrome: false
@@ -18,6 +19,7 @@ LauncherWindowBase {
     property Component contentEffect: null
     property Component searchBarComponent: SearchBar {
         commandView: root.commandView
+        appearance: root.appearance
     }
     property Component statusBarComponent: LauncherStatusBar {
         backdrop: root.popupBackdrop
@@ -25,21 +27,38 @@ LauncherWindowBase {
         windowHeight: root._h
         windowWidth: root._w
         inset: root.appearance.contentInset
+        appearance: root.appearance
     }
     readonly property Item commandView: (commandStack.currentItem as LauncherPage)?.view ?? null
     readonly property Item pageHeader: (commandView as LauncherView)?.header ?? null
     readonly property Item pageFooter: (commandView as LauncherView)?.footer ?? null
+    readonly property Ui.LauncherTheme activeTheme: Launcher.theme?.layoutItem && Launcher.atRoot && !Launcher.compacted && !Launcher.hasOverlay ? Launcher.theme : null
+    readonly property bool showStandardFooter: Launcher.statusBarVisible && (!activeTheme || activeTheme.footerRegion !== null)
+    readonly property Item footerPopupAnchor: floatingStatusBar.visible ? ((floatingStatusBar.item as LauncherStatusBar)?.popupAnchor ?? floatingStatusBar) : bottomPopupAnchor
     headerVisible: pageHeader !== null || Launcher.searchVisible
     headerHeight: pageHeader?.implicitHeight ?? root.appearance.searchBarHeight
-    statusBarOverlap: floatingStatusBar.visible && root.appearance.floatingStatusBar ? floatingStatusBar.height - root.appearance.contentInset : 0
+    statusBarOverlap: !activeTheme && floatingStatusBar.visible && root.appearance.floatingStatusBar ? floatingStatusBar.height - root.appearance.contentInset : 0
     statusBarTop: frameOrigin.y + shadowPadding + floatingStatusBar.y
     popupBackdrop: contentArea
     signal aboutToShow
     signal shown
 
-    readonly property int _w: Launcher.overrideWidth || Config.windowWidth
-    readonly property int _h: Launcher.overrideHeight || Config.windowHeight
-    readonly property int _contentH: Launcher.compacted ? root.appearance.searchBarHeight + 2 * root.appearance.contentInset : root._h
+    onActiveThemeChanged: Qt.callLater(root.restoreThemeFocus)
+
+    function restoreThemeFocus() {
+        if (root.active && Launcher.atRoot && !Launcher.hasOverlay && !Launcher.alertModel.visible && !Launcher.actionPanel.open && !Launcher.footerPanel.open)
+            searchBar.focusInput(false);
+    }
+
+    readonly property Item themeLayout: Launcher.atRoot && !Launcher.hasOverlay ? Launcher.theme?.layoutItem ?? null : null
+    readonly property var themeGeometry: Launcher.atRoot && !Launcher.hasOverlay ? Launcher.theme?.styleValues.geometry ?? ({}) : ({})
+    readonly property bool hasThemeGeometry: Object.keys(themeGeometry).length > 0
+    readonly property real preferredWidth: (themeLayout?.implicitWidth ?? 0) > 0 ? themeLayout.implicitWidth + appearance.leftInset + appearance.rightInset : 0
+    readonly property real preferredHeight: (themeLayout?.implicitHeight ?? 0) > 0 ? themeLayout.implicitHeight + appearance.topInset + appearance.bottomInset : 0
+    readonly property int _w: Launcher.overrideWidth || Launcher.themeDimension(themeGeometry, true, Config.windowWidth, Launcher.themeWorkArea.width, preferredWidth)
+    readonly property int _h: Launcher.overrideHeight || Launcher.themeDimension(themeGeometry, false, Config.windowHeight, Launcher.themeWorkArea.height, preferredHeight)
+    readonly property size launcherContentSize: Qt.size(_w, _h)
+    readonly property int _contentH: Launcher.compacted ? root.appearance.searchBarHeight + root.appearance.topInset + root.appearance.bottomInset : root._h
     readonly property int expandedHeight: root._h + 2 * shadowPadding
     property point frameOrigin: Qt.point(0, 0)
     property size frameSize: Qt.size(width, height)
@@ -47,6 +66,27 @@ LauncherWindowBase {
     property bool sceneDragGuides: false
     property bool popupsCanLeave: false
     property int dragModifier: Qt.ControlModifier
+
+    onThemeGeometryChanged: if (visible)
+        Qt.callLater(Launcher.prepareShow)
+
+    Binding {
+        target: root.appearance
+        property: "styleValues"
+        value: Launcher.theme?.styleValues ?? ({})
+    }
+
+    Binding {
+        target: root.appearance
+        property: "visuals"
+        value: Launcher.theme?.visuals ?? ({})
+    }
+
+    Binding {
+        target: root.appearance
+        property: "hasBackground"
+        value: (Launcher.theme?.backgroundItem ?? null) !== null
+    }
 
     width: root._w + 2 * shadowPadding
     height: expandedHeight
@@ -70,6 +110,15 @@ LauncherWindowBase {
         width: root.frameSize.width
         height: root.frameSize.height
 
+        NumberAnimation on opacity {
+            id: entrance
+            running: false
+            from: 0
+            to: 1
+            duration: root.appearance.windowStyle.showDuration ?? 0
+            easing.type: Easing.OutCubic
+        }
+
         Item {
             id: shadowMask
             width: frame.width
@@ -82,7 +131,7 @@ LauncherWindowBase {
                 y: root.shadowPadding
                 width: root._w
                 height: root._contentH
-                radius: Config.borderRounding
+                radius: root.cornerRadius
                 color: "white"
             }
         }
@@ -120,7 +169,7 @@ LauncherWindowBase {
             Rectangle {
                 visible: Launcher.compacted
                 width: root._w
-                height: root.appearance.searchBarHeight + 2 * root.appearance.contentInset
+                height: root._contentH
                 radius: root.cornerRadius
                 color: root.appearance.windowBackground
             }
@@ -128,11 +177,11 @@ LauncherWindowBase {
             SourceBlendRect {
                 visible: Launcher.compacted && !root.nativeChrome
                 width: root._w
-                height: root.appearance.searchBarHeight + 2 * root.appearance.contentInset
+                height: root._contentH
                 radius: root.cornerRadius
                 overlay: true
-                borderColor: Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
-                borderWidth: Config.borderWidth
+                borderColor: root.appearance.windowBorderColor
+                borderWidth: root.appearance.windowBorderWidth
                 outerBorderColor: Config.withAlpha(Theme.mainWindowOuterBorder, Theme.mainWindowOuterBorder.a * Config.windowOpacity)
                 outerBorderWidth: root.appearance.outerBorderWidth
             }
@@ -145,11 +194,56 @@ LauncherWindowBase {
                 color: root.appearance.windowBackground
             }
 
+            Item {
+                id: backgroundSlot
+                width: content.width
+                height: root._contentH
+                visible: root.appearance.hasBackground
+                enabled: false
+                clip: true
+                Accessible.ignored: true
+                layer.enabled: visible && root.cornerRadius > 0
+                layer.effect: MultiEffect {
+                    autoPaddingEnabled: false
+                    maskEnabled: true
+                    maskSource: backgroundMask
+                }
+
+                Rectangle {
+                    id: backgroundMask
+                    anchors.fill: parent
+                    visible: false
+                    radius: root.cornerRadius
+                    layer.enabled: backgroundSlot.layer.enabled
+                }
+
+                Binding {
+                    target: Launcher.theme?.backgroundItem ?? null
+                    property: "parent"
+                    value: backgroundSlot
+                }
+
+                Binding {
+                    target: Launcher.theme?.backgroundItem ?? null
+                    property: "width"
+                    value: backgroundSlot.width
+                }
+
+                Binding {
+                    target: Launcher.theme?.backgroundItem ?? null
+                    property: "height"
+                    value: backgroundSlot.height
+                }
+            }
+
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: root.appearance.contentInset
+                anchors.leftMargin: root.appearance.leftInset
+                anchors.topMargin: root.appearance.topInset
+                anchors.rightMargin: root.appearance.rightInset
+                anchors.bottomMargin: root.appearance.bottomInset
                 spacing: 0
-                visible: !Launcher.hasOverlay
+                visible: !root.activeTheme && !Launcher.hasOverlay
 
                 Item {
                     Layout.fillWidth: true
@@ -169,36 +263,67 @@ LauncherWindowBase {
                     id: contentViewport
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                }
+            }
 
-                    Item {
+            Item {
+                id: themeViewport
+                anchors.fill: parent
+                anchors.leftMargin: root.appearance.leftInset
+                anchors.topMargin: root.appearance.topInset
+                anchors.rightMargin: root.appearance.rightInset
+                anchors.bottomMargin: root.appearance.bottomInset
+                visible: root.activeTheme !== null
+
+                Binding {
+                    target: root.activeTheme?.layoutItem ?? null
+                    property: "parent"
+                    value: themeViewport
+                }
+
+                Binding {
+                    target: root.activeTheme?.layoutItem ?? null
+                    property: "width"
+                    value: themeViewport.width
+                }
+
+                Binding {
+                    target: root.activeTheme?.layoutItem ?? null
+                    property: "height"
+                    value: themeViewport.height
+                }
+            }
+
+            Item {
+                id: scrollViewport
+                parent: root.activeTheme?.resultsRegion ?? contentViewport
+                anchors.fill: parent
+                anchors.bottomMargin: !root.activeTheme && (root.contentEffect === null || !root.appearance.floatingStatusBar) && floatingStatusBar.visible ? floatingStatusBar.height - root.appearance.contentInset : 0
+                clip: true
+
+                Item {
+                    id: contentArea
+                    objectName: "contentArea"
+                    width: scrollViewport.width
+                    height: !root.activeTheme && root.appearance.floatingStatusBar ? contentViewport.height : scrollViewport.height
+                    layer.enabled: !root.activeTheme && root.contentEffect !== null
+                    layer.effect: root.contentEffect
+
+                    StackView {
+                        id: commandStack
                         anchors.fill: parent
-                        anchors.bottomMargin: (root.contentEffect === null || !root.appearance.floatingStatusBar) && floatingStatusBar.visible ? floatingStatusBar.height - root.appearance.contentInset : 0
-                        clip: true
-
-                        Item {
-                            id: contentArea
-                            objectName: "contentArea"
-                            width: contentViewport.width
-                            height: root.appearance.floatingStatusBar ? contentViewport.height : parent.height
-                            layer.enabled: root.contentEffect !== null
-                            layer.effect: root.contentEffect
-
-                            StackView {
-                                id: commandStack
-                                anchors.fill: parent
-                                visible: !Launcher.compacted
-                            }
-                        }
+                        visible: !Launcher.compacted
                     }
                 }
             }
 
             Loader {
                 id: searchBar
-                x: root.appearance.contentInset
-                y: root.appearance.contentInset
-                width: parent.width - 2 * root.appearance.contentInset
-                height: root.headerHeight
+                parent: root.activeTheme?.searchRegion ?? content
+                x: root.activeTheme ? 0 : root.appearance.leftInset
+                y: root.activeTheme ? 0 : root.appearance.topInset
+                width: root.activeTheme ? parent.width : parent.width - root.appearance.leftInset - root.appearance.rightInset
+                height: root.activeTheme ? parent.height : root.headerHeight
                 visible: root.headerVisible && !Launcher.hasOverlay
                 enabled: !Launcher.alertModel.visible
                 active: root.pageHeader === null
@@ -220,22 +345,34 @@ LauncherWindowBase {
                     restoreMode: Binding.RestoreBindingOrValue
                 }
 
-                function focusInput() {
+                function focusInput(selectText = true) {
                     if (Launcher.searchVisible)
-                        (item as SearchBar)?.focusInput();
+                        (item as SearchBar)?.focusInput(selectText);
                     else
                         (commandStack.currentItem as LauncherPage)?.restoreFocus();
                 }
             }
 
-            Loader {
-                id: floatingStatusBar
-                visible: !Launcher.compacted && !Launcher.hasOverlay && (root.pageFooter !== null || Launcher.statusBarVisible)
+            HorizontalLoadingBar {
+                parent: root.activeTheme?.searchRegion ?? content
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: root.pageFooter?.implicitHeight ?? (item as Item)?.implicitHeight ?? 0
-                active: Launcher.statusBarVisible && root.pageFooter === null
+                height: 1
+                visible: root.activeTheme !== null && Launcher.searchVisible
+                loading: Launcher.isLoading
+                dividerVisible: root.appearance.searchDividerVisible
+            }
+
+            Loader {
+                id: floatingStatusBar
+                parent: root.activeTheme?.footerRegion ?? content
+                visible: !Launcher.compacted && !Launcher.hasOverlay && (root.pageFooter !== null || root.showStandardFooter)
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: root.activeTheme?.footerRegion ? parent.height : (root.pageFooter?.implicitHeight ?? (item as Item)?.implicitHeight ?? 0)
+                active: root.showStandardFooter && root.pageFooter === null
                 sourceComponent: root.statusBarComponent
 
                 Binding {
@@ -255,13 +392,20 @@ LauncherWindowBase {
                 }
             }
 
+            Item {
+                id: bottomPopupAnchor
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+            }
+
             SourceBlendRect {
                 visible: !Launcher.compacted && !root.nativeChrome
                 anchors.fill: parent
                 radius: root.cornerRadius
                 overlay: true
-                borderColor: Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
-                borderWidth: Config.borderWidth
+                borderColor: root.appearance.windowBorderColor
+                borderWidth: root.appearance.windowBorderWidth
                 outerBorderColor: Config.withAlpha(Theme.mainWindowOuterBorder, Theme.mainWindowOuterBorder.a * Config.windowOpacity)
                 outerBorderWidth: root.appearance.outerBorderWidth
             }
@@ -277,15 +421,17 @@ LauncherWindowBase {
 
             ActionPanelPopover {
                 id: actionPanelPopover
-                parent: (floatingStatusBar.item as LauncherStatusBar)?.popupAnchor ?? floatingStatusBar
+                parent: root.footerPopupAnchor
                 controller: Launcher.actionPanel
+                appearanceOverrides: root.appearance.popupOverrides
                 maxHeight: Math.round(frame.height * 0.55)
             }
 
             ActionPanelPopover {
                 id: footerMenuPopover
-                parent: (floatingStatusBar.item as LauncherStatusBar)?.popupAnchor ?? floatingStatusBar
+                parent: root.footerPopupAnchor
                 controller: Launcher.footerPanel
+                appearanceOverrides: root.appearance.popupOverrides
                 alignLeft: true
                 maxHeight: Math.round(frame.height * 0.55)
             }
@@ -421,15 +567,19 @@ LauncherWindowBase {
         function onWindowVisiblityChanged(visible) {
             if (visible) {
                 root.aboutToShow();
-                if (root.autoPlaceOnShow && !Launcher.restoreWindowPosition())
-                    Launcher.positionOnCursorScreen();
+                if (root.autoPlaceOnShow)
+                    Launcher.prepareShow();
                 root.visible = true;
                 root.raise();
                 root.requestActivate();
                 searchBar.focusInput();
+                if (entrance.duration > 0)
+                    entrance.restart();
                 root.shown();
             } else {
                 root.visible = false;
+                entrance.stop();
+                frame.opacity = 1;
             }
         }
     }
@@ -457,14 +607,17 @@ LauncherWindowBase {
     }
 
     onWidthChanged: {
-        if (Launcher.canPositionWindow && root.autoPlaceOnShow)
+        if (Launcher.canPositionWindow && root.autoPlaceOnShow && !root.hasThemeGeometry)
             root.x = Screen.virtualX + (Screen.width - root.width) / 2;
     }
     // platforms that shrink the window when compacted must keep the search bar in place
     onExpandedHeightChanged: {
-        if (Launcher.canPositionWindow && root.autoPlaceOnShow)
+        if (Launcher.canPositionWindow && root.autoPlaceOnShow && !root.hasThemeGeometry)
             root.y = Screen.virtualY + (Screen.height - root.expandedHeight) / 3;
     }
+
+    onLauncherContentSizeChanged: if (visible && hasThemeGeometry)
+        Qt.callLater(Launcher.prepareShow)
 
     Component.onCompleted: {
         if (Launcher.canPositionWindow && root.autoPlaceOnShow) {

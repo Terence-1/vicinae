@@ -11,7 +11,7 @@ ScrollViewport {
     required property string text
     property bool monospace: false
     property list<string> highlightTerms
-    property color highlightColor: Theme.textSelectionBg
+    property color highlightColor: decoration.appearance?.palette.selection ?? Theme.textSelectionBg
 
     onTextChanged: Qt.callLater(scrollToFirstMatch)
     onInitialized: scrollToFirstMatch()
@@ -23,6 +23,17 @@ ScrollViewport {
         }
         const rect = textEdit.positionToRectangle(matchHighlighter.firstMatchPosition);
         root.scrollTo(rect.y - root.topInset - (root.usableHeight - rect.height) / 3);
+    }
+
+    LauncherViewDecoration {
+        id: decoration
+        anchors.fill: parent
+        slotName: "previewBackground"
+        surfaceColor: appearance?.previewStyle.background ?? "transparent"
+        foreground: appearance?.previewForeground ?? Theme.foreground
+        values: ({
+                kind: "text"
+            })
     }
 
     ScrollView {
@@ -50,15 +61,15 @@ ScrollViewport {
             width: root.width
             text: root.text
             textFormat: TextEdit.PlainText
-            color: Theme.foreground
-            font.pointSize: Theme.smallerFontSize
-            font.family: root.monospace ? Theme.monoFontFamily : Theme.fontFamily
+            color: decoration.foreground
+            font.pointSize: decoration.appearance?.typography.pointSize ?? Theme.smallerFontSize
+            font.family: root.monospace ? Theme.monoFontFamily : (decoration.appearance?.fontFamily ?? Theme.fontFamily)
             wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
-            padding: 12
+            padding: decoration.appearance?.previewStyle.padding ?? 12
             readOnly: true
             selectByMouse: true
-            selectionColor: Theme.textSelectionBg
-            selectedTextColor: Theme.textSelectionFg
+            selectionColor: decoration.appearance?.palette.selection ?? Theme.textSelectionBg
+            selectedTextColor: decoration.appearance?.palette.selectedText ?? Theme.textSelectionFg
 
             MatchHighlighter {
                 id: matchHighlighter

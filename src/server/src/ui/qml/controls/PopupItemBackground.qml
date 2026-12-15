@@ -10,19 +10,25 @@ Loader {
     property bool nativeWindow: false
     property real radius: 0
     property PopupMaterialStyle style: null
-    readonly property color selectedText: nativeWindow && style ? style.selectedText : Theme.listItemSelectionFg
+    property var appearanceOverrides: ({})
+    readonly property color selectedText: appearanceOverrides.selectedText ?? (nativeWindow && style ? style.selectedText : Theme.listItemSelectionFg)
     readonly property real backgroundOpacity: nativeWindow ? Config.popupOpacity : 0
+    readonly property color surfaceColor: appearanceOverrides.background ?? "transparent"
+    readonly property color backgroundFill: nativeWindow && surfaceColor.a > 0 ? surfaceColor : Config.withAlpha(Theme.popoverBackground, backgroundOpacity)
+    readonly property var stateFill: selected ? appearanceOverrides.selection : hovered ? appearanceOverrides.hover : undefined
     sourceComponent: nativeWindow && style?.itemBackgroundComponent ? style.itemBackgroundComponent : defaultBackground
 
     Component {
         id: defaultBackground
         SourceBlendRect {
             radius: root.radius
-            backgroundColor: Config.withAlpha(Theme.popoverBackground, root.backgroundOpacity)
+            backgroundColor: root.backgroundFill
             color: {
-                const fill = root.selected ? Theme.listItemSelectionBg : root.hovered ? Theme.listItemHoverBg : Theme.popoverBackground;
-                const alpha = root.selected || root.hovered ? Config.popupSurfaceOpacity : root.backgroundOpacity;
-                return Config.withAlpha(fill, alpha);
+                if (root.stateFill !== undefined)
+                    return root.stateFill;
+                if (root.selected || root.hovered)
+                    return Config.withAlpha(root.selected ? Theme.listItemSelectionBg : Theme.listItemHoverBg, Config.popupSurfaceOpacity);
+                return root.backgroundFill;
             }
         }
     }

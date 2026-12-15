@@ -9,6 +9,11 @@ Item {
     required property var shortcutTokens
     property bool highlighted: false
     property bool backgrounded: false
+    property color labelColor: Theme.foreground
+    property color inactiveLabelColor: Theme.textMuted
+    property color hoverBackground: Config.withAlpha(Theme.listItemHoverBg, Config.windowOpacity)
+    property string fontFamily: Theme.fontFamily
+    property real fontSize: Theme.smallerFontSize
 
     signal clicked
 
@@ -27,7 +32,7 @@ Item {
         anchors.fill: parent
         visible: root.hovered || root.backgrounded
         radius: 6
-        color: Qt.rgba(Theme.listItemHoverBg.r, Theme.listItemHoverBg.g, Theme.listItemHoverBg.b, Config.windowOpacity)
+        color: root.hoverBackground
     }
 
     Row {
@@ -37,15 +42,16 @@ Item {
 
         Text {
             text: root.label
-            color: root.highlighted ? Theme.foreground : Theme.textMuted
-            font.family: Theme.fontFamily
-            font.pointSize: Theme.smallerFontSize
+            color: root.highlighted ? root.labelColor : root.inactiveLabelColor
+            font.family: root.fontFamily
+            font.pointSize: root.fontSize
             anchors.verticalCenter: parent.verticalCenter
         }
 
         ShortcutBadge {
             visible: root.shortcutTokens && root.shortcutTokens.length > 0
             tokens: root.shortcutTokens
+            contentColor: root.labelColor
             anchors.verticalCenter: parent.verticalCenter
         }
     }

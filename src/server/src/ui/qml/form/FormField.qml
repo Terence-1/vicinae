@@ -19,33 +19,34 @@ ColumnLayout {
     property real topAlignLabelTopPadding: 8
     property bool filled: true
     property Item focusTarget: null
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
 
     function focusField() {
         focusTarget?.forceActiveFocus();
     }
     default property alias contentData: contentSlot.data
 
-    Text {
+    FormFieldLabel {
         id: stackedLabel
         visible: root.stacked && root.label !== ""
         Layout.fillWidth: true
         text: root.label
-        color: Theme.textMuted
-        font.pointSize: Theme.smallerFontSize
+        stacked: true
+        invalid: root.error !== ""
     }
 
     RowLayout {
         Layout.fillWidth: true
         spacing: 20
 
-        Text {
+        FormFieldLabel {
             visible: !root.stacked
             Layout.preferredWidth: 2
             Layout.fillWidth: true
             Layout.topMargin: root.topAlignLabel ? root.topAlignLabelTopPadding : 0
             text: root.label
-            color: Theme.textMuted
-            font.pointSize: Theme.smallerFontSize
+            stacked: false
+            invalid: root.error !== ""
             horizontalAlignment: Text.AlignRight
             verticalAlignment: root.topAlignLabel ? Text.AlignTop : Text.AlignVCenter
             Layout.alignment: root.topAlignLabel ? Qt.AlignTop : Qt.AlignVCenter
@@ -99,7 +100,8 @@ ColumnLayout {
             Layout.fillWidth: true
             text: root.error
             color: Theme.danger
-            font.pointSize: Theme.smallerFontSize
+            font.family: root.appearance?.fontFamily ?? Theme.fontFamily
+            font.pointSize: root.appearance?.typography.pointSize ?? Theme.smallerFontSize
             wrapMode: Text.Wrap
         }
 
@@ -127,9 +129,10 @@ ColumnLayout {
             Layout.fillWidth: true
             text: root.info
             textFormat: Text.StyledText
-            color: Theme.textMuted
+            color: root.appearance?.formMuted ?? Theme.textMuted
             linkColor: Theme.accent
-            font.pointSize: Theme.smallerFontSize
+            font.family: root.appearance?.fontFamily ?? Theme.fontFamily
+            font.pointSize: root.appearance?.typography.pointSize ?? Theme.smallerFontSize
             wrapMode: Text.Wrap
             onLinkActivated: link => Qt.openUrlExternally(link)
 

@@ -6,6 +6,7 @@ import Vicinae
 Item {
     id: root
     required property ClipboardHistoryViewHost host
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
 
     function moveUp() {
         return listView.moveUp();
@@ -36,8 +37,9 @@ Item {
 
             Text {
                 text: root.host.itemCountText
-                color: Theme.foreground
-                font.pointSize: Theme.regularFontSize
+                color: root.appearance?.foreground ?? Theme.foreground
+                font.family: root.appearance?.fontFamily ?? Theme.fontFamily
+                font.pointSize: root.appearance?.fontSize ?? Theme.regularFontSize
             }
 
             Item {
@@ -46,8 +48,9 @@ Item {
 
             Text {
                 text: root.host.clipboardStatusText
-                color: Theme.textMuted
-                font.pointSize: Theme.smallerFontSize
+                color: root.appearance?.muted ?? Theme.textMuted
+                font.family: root.appearance?.fontFamily ?? Theme.fontFamily
+                font.pointSize: root.appearance?.typography.pointSize ?? Theme.smallerFontSize
             }
 
             Item {
@@ -122,12 +125,17 @@ Item {
                     SelectableDelegate {
                         id: itemDelegate
                         width: delegateLoader.width
-                        height: 50
+                        height: appearance.resultsStyle.height ?? 50
                         quickAccessIndex: delegateLoader.quickAccessIndex
                         selected: listView.currentIndex === delegateLoader.index
                         onClicked: listView.currentIndex = delegateLoader.index
                         onActivated: listView.itemActivated(delegateLoader.index)
                         draggable: delegateLoader.isDraggable
+                        Accessible.role: Accessible.ListItem
+                        Accessible.name: delegateLoader.title
+                        Accessible.description: delegateLoader.subtitle
+                        Accessible.selectable: true
+                        Accessible.selected: itemDelegate.selected
                         onDragRequested: function (source) {
                             listView.currentIndex = delegateLoader.index;
                             root.host.listModel.startDrag(delegateLoader.index, source);
@@ -135,8 +143,8 @@ Item {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 16
-                            anchors.rightMargin: 16
+                            anchors.leftMargin: itemDelegate.appearance.resultsStyle.paddingLeft ?? 16
+                            anchors.rightMargin: itemDelegate.appearance.resultsStyle.paddingRight ?? 16
                             spacing: 10
 
                             ViciImage {
@@ -154,8 +162,9 @@ Item {
                                 Text {
                                     text: delegateLoader.title
                                     textFormat: Text.PlainText
-                                    color: itemDelegate.selected ? itemDelegate.appearance.selectedText : Theme.foreground
-                                    font.pointSize: Theme.regularFontSize
+                                    color: itemDelegate.selected ? itemDelegate.appearance.selectedText : itemDelegate.appearance.resultForeground
+                                    font.family: itemDelegate.appearance.resultFontFamily
+                                    font.pointSize: itemDelegate.appearance.resultFontSize
                                     elide: Text.ElideRight
                                     maximumLineCount: 1
                                     Layout.fillWidth: true
@@ -181,8 +190,9 @@ Item {
                                     }
                                     Text {
                                         text: delegateLoader.subtitle
-                                        color: Theme.textMuted
-                                        font.pointSize: Theme.smallerFontSize
+                                        color: itemDelegate.selected ? (itemDelegate.appearance.resultsStyle.selectedText ?? itemDelegate.appearance.palette.selectedText ?? Theme.textMuted) : itemDelegate.appearance.resultMuted
+                                        font.family: itemDelegate.appearance.resultFontFamily
+                                        font.pointSize: itemDelegate.appearance.resultsStyle.fontSize ?? itemDelegate.appearance.typography.pointSize ?? Theme.smallerFontSize
                                         elide: Text.ElideRight
                                         maximumLineCount: 1
                                         Layout.fillWidth: true

@@ -5,10 +5,12 @@ import Vicinae
 
 Item {
     id: root
-    height: 32
+    height: appearanceOverrides.rowHeight ?? 32
 
     property bool selected: false
     property PopupMaterialStyle popupStyle: null
+    property var appearanceOverrides: ({})
+    readonly property color foreground: appearanceOverrides.foreground ?? Theme.foreground
     readonly property bool hovered: hoverHandler.hovered && HoverActivation.active
 
     required property string title
@@ -43,10 +45,11 @@ Item {
     PopupItemBackground {
         id: itemBackground
         style: root.popupStyle
+        appearanceOverrides: root.appearanceOverrides
         anchors.fill: parent
-        anchors.leftMargin: 6
-        anchors.rightMargin: 6
-        radius: 10
+        anchors.leftMargin: root.appearanceOverrides.rowInset ?? 6
+        anchors.rightMargin: anchors.leftMargin
+        radius: root.appearanceOverrides.rowRadius ?? 10
         nativeWindow: root._nativeWindow
         selected: root.selected
         hovered: root.hovered
@@ -66,7 +69,7 @@ Item {
 
             ViciImage {
                 anchors.fill: parent
-                source: root.iconSource
+                source: root.appearanceOverrides.foreground !== undefined && root.iconSource.startsWith("icon://builtin/") ? Img.parse(root.iconSource).withFillColor(root.foreground) : root.iconSource
             }
         }
 
@@ -77,9 +80,10 @@ Item {
                     return Theme.danger;
                 if (root.selected)
                     return itemBackground.selectedText;
-                return Theme.foreground;
+                return root.foreground;
             }
-            font.pointSize: Theme.regularFontSize
+            font.family: root.appearanceOverrides.fontFamily ?? Theme.fontFamily
+            font.pointSize: root.appearanceOverrides.fontSize ?? Theme.regularFontSize
             elide: Text.ElideRight
             maximumLineCount: 1
             Layout.fillWidth: true
@@ -88,7 +92,7 @@ Item {
         ShortcutBadge {
             visible: root.shortcutTokens && root.shortcutTokens.length > 0
             tokens: root.shortcutTokens
-            contentColor: root.selected ? itemBackground.selectedText : Theme.foreground
+            contentColor: root.selected ? itemBackground.selectedText : root.foreground
             Layout.alignment: Qt.AlignVCenter
         }
     }

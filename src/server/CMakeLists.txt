@@ -5,6 +5,9 @@ set(TARGET vicinae-server)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Network Svg Concurrent Quick Qml GuiPrivate QuickDialogs2 QuickControls2 ShaderTools LinguistTools Multimedia)
 
+add_subdirectory(src/ui/customization)
+list(APPEND LIBS vicinae-ui vicinae-uiplugin)
+
 if (USE_SYSTEM_KF6)
 	find_package(KF6SyntaxHighlighting REQUIRED)
 endif()
@@ -924,6 +927,8 @@ set(SRCS
 	src/ui/windows/onboarding-window.cpp
 	src/ui/settings/general-settings-model.hpp
 	src/ui/settings/general-settings-model.cpp
+	src/ui/settings/launcher-theme-settings-model.hpp
+	src/ui/settings/launcher-theme-settings-model.cpp
 	src/ui/settings/keybind-settings-model.hpp
 	src/ui/settings/keybind-settings-model.cpp
 	src/ui/settings/settings-sidebar-model.hpp
@@ -1437,6 +1442,7 @@ set(VICINAE_QML_FILES
 	src/ui/qml/launcher/LauncherWindowBase.qml
 	src/ui/qml/launcher/DragGuides.qml
 	src/ui/qml/launcher/LauncherAppearance.qml
+	src/ui/qml/launcher/LauncherViewDecoration.qml
 	src/ui/qml/launcher/LauncherStatusBar.qml
 	src/ui/qml/controls/PopupMaterial.qml
 	src/ui/qml/controls/PopupItemBackground.qml
@@ -1453,6 +1459,8 @@ set(VICINAE_QML_FILES
 	src/ui/qml/list/HoverResetOnModelChange.qml
 	src/ui/qml/list/HoverResetOnShow.qml
 	src/ui/qml/views/RootSearchList.qml
+	src/ui/qml/views/LauncherFlowView.qml
+	src/ui/qml/views/RootSearchResult.qml
 	src/ui/qml/list/ListItemDelegate.qml
 	src/ui/qml/list/ListAccessory.qml
 	src/ui/qml/list/ListAccessoryRow.qml
@@ -1538,6 +1546,7 @@ set(VICINAE_QML_FILES
 	src/ui/qml/launcher/SaveFileFallback.qml
 	src/ui/qml/form/FormView.qml
 	src/ui/qml/form/FormField.qml
+	src/ui/qml/form/FormFieldLabel.qml
 	src/ui/qml/form/FormInputStyle.qml
 	src/ui/qml/form/FormInputBackground.qml
 	src/ui/qml/form/FormInputFrame.qml
@@ -1611,6 +1620,7 @@ set(VICINAE_QML_FILES
 	src/ui/qml/settings/SettingsToggle.qml
 	src/ui/qml/settings/GeneralSettingsPage.qml
 	src/ui/qml/settings/AppearanceSettingsPage.qml
+	src/ui/qml/settings/LauncherThemeSettings.qml
 	src/ui/qml/settings/AdvancedSettingsPage.qml
 	src/ui/qml/settings/ShortcutsSettingsPage.qml
 	src/ui/qml/settings/ExtensionSettingsPage.qml
@@ -1688,6 +1698,10 @@ foreach(qml_file IN LISTS VICINAE_QML_FILES)
 endforeach()
 
 set(VICINAE_QML_SOURCES
+	src/ui/views/launcher-flow-model.hpp
+	src/ui/views/launcher-flow-model.cpp
+	src/ui/customization/launcher-visual-slot.hpp
+	src/ui/customization/launcher-visual-slot.cpp
 	src/ui/windows/notes-window-controller.hpp
 	src/ui/quick/attachment-model.hpp
 	src/ui/quick/attachment-content.hpp
@@ -1763,7 +1777,7 @@ qt_add_qml_module(${TARGET}
 	RESOURCE_PREFIX /qt/qml
 	QML_FILES ${VICINAE_QML_FILES}
 	SOURCES ${VICINAE_QML_SOURCES}
-	DEPENDENCIES QtQuick Vicinae.Editor
+	DEPENDENCIES QtQuick Vicinae.Editor Vicinae.Ui
 	NO_PLUGIN
 )
 
@@ -1941,6 +1955,15 @@ endif()
 
 if(BUILD_TESTS)
 	find_package(Qt6 REQUIRED COMPONENTS Test)
+	qt_add_executable(vicinae-launcher-theme-tests
+		tests/launcher-theme.cpp
+		src/ui/views/launcher-flow-model.hpp
+		src/ui/views/launcher-flow-model.cpp
+		src/ui/customization/launcher-visual-slot.hpp
+		src/ui/customization/launcher-visual-slot.cpp
+	)
+	target_include_directories(vicinae-launcher-theme-tests PRIVATE src)
+	target_link_libraries(vicinae-launcher-theme-tests PRIVATE vicinae-ui vicinae-uiplugin Qt6::Test)
 	qt_add_executable(vicinae-notes-tests
 		tests/notes-invariants.cpp
 		src/services/notes/notes-preferences.hpp
