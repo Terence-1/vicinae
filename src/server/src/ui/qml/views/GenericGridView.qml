@@ -64,7 +64,10 @@ Item {
     readonly property bool _empty: listView.count === 0
     readonly property bool _awaitingData: root.cmdModel && root.cmdModel.awaitingData === true
 
-    readonly property real cellSize: Math.floor((root.width - horizontalPadding * 2 - cellSpacing * (columns - 1)) / columns)
+    readonly property real gridPadding: appearance.gridStyle.padding ?? horizontalPadding
+    readonly property real gridSpacing: appearance.gridStyle.spacing ?? cellSpacing
+    readonly property real gridRadius: appearance.gridStyle.radius ?? 10
+    readonly property real cellSize: Math.max(1, Math.floor((root.width - gridPadding * 2 - gridSpacing * (columns - 1)) / columns))
 
     HoverResetOnModelChange {
         target: root.cmdModel
@@ -73,12 +76,14 @@ Item {
     // Hidden TextMetrics to measure actual line heights from the font
     TextMetrics {
         id: titleMetrics
-        font.pointSize: Theme.smallerFontSize
+        font.family: root.appearance.fontFamily
+        font.pointSize: root.appearance.typography.pointSize ?? Theme.smallerFontSize
         text: "Ag"
     }
     TextMetrics {
         id: subtitleMetrics
-        font.pointSize: Theme.smallerFontSize - 1
+        font.family: titleMetrics.font.family
+        font.pointSize: titleMetrics.font.pointSize - 1
         text: "Ag"
     }
 
@@ -131,8 +136,8 @@ Item {
         anchors.fill: parent
         visible: !root._empty
         list: listView
-        topPadding: root.cellSpacing
-        bottomPadding: root.cellSpacing
+        topPadding: root.gridSpacing
+        bottomPadding: root.gridSpacing
 
         ListView {
             id: listView
@@ -141,7 +146,7 @@ Item {
             clip: true
             interactive: false
             boundsBehavior: Flickable.StopAtBounds
-            spacing: root.cellSpacing
+            spacing: root.gridSpacing
             reuseItems: true
             cacheBuffer: 200
 
@@ -160,7 +165,7 @@ Item {
             }
 
             ScrollBar.vertical: ViciScrollBar {
-                policy: viewport.scrollable ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                policy: viewport.scrollable && root.appearance.gridStyle.scrollbarVisible !== false ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
             }
 
             delegate: Loader {
@@ -185,7 +190,7 @@ Item {
                     SectionHeader {
                         width: delegateLoader.width
                         text: delegateLoader.sectionName
-                        leftPadding: root.horizontalPadding
+                        leftPadding: root.gridPadding
                     }
                 }
 
@@ -198,7 +203,7 @@ Item {
                         readonly property int effectiveCols: delegateLoader.rowColumns
                         readonly property real effectiveAspectRatio: delegateLoader.rowAspectRatio
                         readonly property real effectiveInset: delegateLoader.rowInset
-                        readonly property real cellWidth: Math.floor((root.width - root.horizontalPadding * 2 - root.cellSpacing * (effectiveCols - 1)) / effectiveCols)
+                        readonly property real cellWidth: Math.max(1, Math.floor((root.width - root.gridPadding * 2 - root.gridSpacing * (effectiveCols - 1)) / effectiveCols))
                         readonly property real cellHeight: Math.floor(cellWidth / effectiveAspectRatio)
 
                         readonly property bool rowHasTitle: root.showCellTitle && delegateLoader.rowCells.some(cell => cell.title !== "")
@@ -218,8 +223,8 @@ Item {
                         height: cellHeight + cellTextHeight
 
                         Row {
-                            x: root.horizontalPadding
-                            spacing: root.cellSpacing
+                            x: root.gridPadding
+                            spacing: root.gridSpacing
 
                             Repeater {
                                 model: delegateLoader.rowItemCount
@@ -236,8 +241,8 @@ Item {
                                     readonly property bool cellHovered: cellMouseArea.containsMouse && HoverActivation.active
 
                                     Accessible.role: Accessible.Cell
-                                    Accessible.name: root.showCellTitle ? (cellWrapper.cell?.title ?? "") : ""
-                                    Accessible.description: root.showCellSubtitle ? (cellWrapper.cell?.subtitle ?? "") : ""
+                                    Accessible.name: cellWrapper.cell?.title ?? ""
+                                    Accessible.description: cellWrapper.cell?.subtitle ?? ""
                                     Accessible.selectable: true
                                     Accessible.selected: cellWrapper.cellSelected
 
@@ -248,7 +253,7 @@ Item {
                                         id: cellBackground
                                         width: rowItem.cellWidth
                                         height: rowItem.cellHeight
-                                        radius: 10
+                                        radius: root.gridRadius
                                         backgroundColor: root.appearance.delegateBackdrop
                                         color: cellWrapper.cellSelected ? root.appearance.gridSelectionFill : cellWrapper.cellHovered ? root.appearance.gridHoverFill : root.appearance.gridFill
                                     }
@@ -276,21 +281,30 @@ Item {
                                         visible: rowItem.effectiveInset <= 0 && root.appearance.gridContentEffect === null
                                         width: rowItem.cellWidth
                                         height: rowItem.cellHeight
-                                        radius: 10
+                                        radius: root.gridRadius
                                         cornerMask: true
-                                        backgroundColor: {
-                                            var bg = Theme.background;
-                                            return Config.withAlpha(bg, Config.windowOpacity);
-                                        }
+                                        backgroundColor: root.appearance.delegateBackdrop
                                     }
 
                                     SourceBlendRect {
                                         width: rowItem.cellWidth
                                         height: rowItem.cellHeight
-                                        radius: 10
+                                        radius: root.gridRadius
                                         overlay: true
                                         borderWidth: cellWrapper.cellSelected ? root.appearance.gridSelectionBorderWidth : cellWrapper.cellHovered ? root.appearance.gridHoverBorderWidth : 0
                                         borderColor: cellWrapper.cellSelected ? root.appearance.gridSelectionOutline : root.appearance.gridHoverOutline
+                                    }
+
+                                    LauncherViewDecoration {
+                                        slotName: "gridOverlay"
+                                        width: rowItem.cellWidth
+                                        height: rowItem.cellHeight
+                                        values: ({
+                                                title: cellWrapper.cell?.title ?? "",
+                                                subtitle: cellWrapper.cell?.subtitle ?? "",
+                                                selected: cellWrapper.cellSelected,
+                                                hovered: cellWrapper.cellHovered
+                                            })
                                     }
 
                                     Text {
@@ -299,7 +313,7 @@ Item {
                                         width: rowItem.cellWidth
                                         height: titleMetrics.height
                                         text: cellWrapper.cell?.title ?? ""
-                                        color: Theme.textMuted
+                                        color: root.appearance.gridStyle.foreground ?? root.appearance.muted
                                         font: titleMetrics.font
                                         elide: Text.ElideRight
                                         maximumLineCount: 1
@@ -312,7 +326,7 @@ Item {
                                         width: rowItem.cellWidth
                                         height: subtitleMetrics.height
                                         text: cellWrapper.cell?.subtitle ?? ""
-                                        color: Theme.textMuted
+                                        color: root.appearance.muted
                                         font: subtitleMetrics.font
                                         elide: Text.ElideRight
                                         maximumLineCount: 1
@@ -380,9 +394,25 @@ Item {
         }
     }
 
+    LauncherVisualSlot {
+        id: customState
+        anchors.fill: parent
+        enabled: false
+        Accessible.ignored: true
+        component: root._empty && root._awaitingData ? (root.appearance.visuals.loadingContent ?? null) : root._empty && !root.suppressEmpty && !root.emptyViewComponent ? (root.appearance.visuals.emptyContent ?? null) : null
+        presentation: component ? ({
+                title: root._awaitingData ? qsTr("Loading…") : root.emptyTitle,
+                description: root._awaitingData ? "" : root.emptyDescription,
+                foreground: root.appearance.foreground,
+                muted: root.appearance.muted,
+                fontFamily: root.appearance.fontFamily,
+                fontSize: root.appearance.fontSize
+            }) : ({})
+    }
+
     Loader {
         anchors.fill: parent
-        active: root._empty && !root.suppressEmpty && !root._awaitingData
+        active: root._empty && !root.suppressEmpty && !root._awaitingData && !customState.loaded
         visible: active
         sourceComponent: root.emptyViewComponent ? root.emptyViewComponent : defaultEmptyView
     }

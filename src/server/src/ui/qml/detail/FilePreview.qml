@@ -9,6 +9,16 @@ Item {
     property string textContent
     property string mimeType
 
+    LauncherViewDecoration {
+        anchors.fill: parent
+        visible: root.imageSource === "" && root.textContent === ""
+        slotName: visible ? "previewBackground" : ""
+        surfaceColor: appearance?.previewStyle.background ?? "transparent"
+        values: ({
+                kind: "unavailable"
+            })
+    }
+
     Loader {
         anchors.fill: parent
         active: root.imageSource !== ""

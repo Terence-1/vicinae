@@ -17,5 +17,5 @@ SourceBlendRect {
     visible: filled
     radius: 8
     backgroundColor: !FormInputStyle.material && !opaque && _enabled ? appearance.delegateBackdrop : "transparent"
-    color: opaque ? Qt.tint(Theme.background, FormInputStyle.background) : FormInputStyle.background
+    color: appearance.formStyle.background ?? (opaque ? Qt.tint(Theme.background, FormInputStyle.background) : FormInputStyle.background)
 }

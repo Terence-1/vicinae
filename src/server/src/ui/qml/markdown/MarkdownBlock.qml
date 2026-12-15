@@ -14,6 +14,8 @@ Loader {
     property real codeFontSize: fontSize * 0.9
     property real lineHeight: 1.0
     property real maxImageHeight: 200
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
+    readonly property color foreground: appearance?.detailForeground ?? Theme.foreground
     signal imagePreviewRequested(string source, string link)
 
     sourceComponent: {
@@ -50,6 +52,7 @@ Loader {
     Component {
         id: headingComp
         MdHeading {
+            color: root.foreground
             blockData: root.blockData
             fontFamily: root.fontFamily
             fontSize: root.fontSize
@@ -61,6 +64,7 @@ Loader {
     Component {
         id: paragraphComp
         MdParagraph {
+            color: root.foreground
             blockData: root.blockData
             fontFamily: root.fontFamily
             fontSize: root.fontSize
@@ -87,6 +91,7 @@ Loader {
     Component {
         id: listComp
         MdList {
+            foreground: root.foreground
             blockData: root.blockData
             fontFamily: root.fontFamily
             fontSize: root.fontSize
@@ -122,6 +127,7 @@ Loader {
     Component {
         id: htmlBlockComp
         MdHtmlBlock {
+            color: root.foreground
             blockData: root.blockData
             fontFamily: root.fontFamily
             fontSize: root.fontSize

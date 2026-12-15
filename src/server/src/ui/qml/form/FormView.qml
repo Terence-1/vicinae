@@ -11,7 +11,8 @@ ScrollViewport {
     bottomPadding: padding
 
     default property alias contentData: layout.data
-    property real padding: 16
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
+    property real padding: appearance?.formStyle.padding ?? 16
     property real maxContentWidth: Infinity
 
     function focusFirst() {
@@ -51,7 +52,7 @@ ScrollViewport {
             id: layout
             width: Math.min(root.width - root.padding * 2, root.maxContentWidth)
             x: (root.width - width) / 2
-            spacing: 12
+            spacing: root.appearance?.formStyle.spacing ?? 12
         }
     }
 

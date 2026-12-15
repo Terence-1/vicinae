@@ -12,6 +12,10 @@ QtObject {
     readonly property var windowStyle: styleValues.window ?? ({})
     readonly property var searchStyle: styleValues.search ?? ({})
     readonly property var resultsStyle: styleValues.results ?? ({})
+    readonly property var gridStyle: styleValues.grid ?? ({})
+    readonly property var formStyle: styleValues.form ?? ({})
+    readonly property var detailStyle: styleValues.detail ?? ({})
+    readonly property var previewStyle: styleValues.preview ?? ({})
     readonly property var footerStyle: styleValues.footer ?? ({})
     readonly property var popupStyle: styleValues.popup ?? ({})
 
@@ -39,6 +43,12 @@ QtObject {
     readonly property color muted: palette.muted ?? Theme.textMuted
     readonly property string fontFamily: typography.family ?? Theme.fontFamily
     readonly property real fontSize: typography.pointSize ?? Theme.regularFontSize
+
+    readonly property color formForeground: formStyle.foreground ?? foreground
+    readonly property color formMuted: formStyle.muted ?? muted
+    readonly property color detailForeground: detailStyle.foreground ?? foreground
+    readonly property color detailMuted: detailStyle.muted ?? muted
+    readonly property color previewForeground: previewStyle.foreground ?? foreground
     readonly property color searchBackground: searchStyle.background ?? "transparent"
     readonly property color searchForeground: searchStyle.foreground ?? foreground
     readonly property color searchPlaceholder: searchStyle.placeholder ?? palette.muted ?? Theme.textPlaceholder
@@ -70,13 +80,18 @@ QtObject {
     property color defaultSelectedSecondaryText: Theme.listItemSecondarySelectionFg
     property color defaultHoveredText: Theme.listItemHoverFg
     property color defaultHoveredSecondaryText: Theme.listItemSecondaryHoverFg
-    property color gridSelectionOutline: Theme.gridItemSelectionOutline
-    property color gridHoverOutline: Theme.gridItemHoverOutline
+    readonly property color gridSelectionOutline: gridStyle.selectionBorder ?? defaultGridSelectionOutline
+    readonly property color gridHoverOutline: gridStyle.hoverBorder ?? defaultGridHoverOutline
+    property color defaultGridSelectionOutline: Theme.gridItemSelectionOutline
+    property color defaultGridHoverOutline: Theme.gridItemHoverOutline
     property int gridSelectionBorderWidth: 2
     property int gridHoverBorderWidth: 2
-    property color gridFill: Config.withAlpha(Theme.gridItemBackground, Config.surfaceOpacity)
-    property color gridSelectionFill: gridFill
-    property color gridHoverFill: gridFill
+    readonly property color gridFill: gridStyle.background ?? defaultGridFill
+    readonly property color gridSelectionFill: gridStyle.selection ?? palette.selection ?? defaultGridSelectionFill
+    readonly property color gridHoverFill: gridStyle.hover ?? palette.hover ?? defaultGridHoverFill
+    property color defaultGridFill: Config.withAlpha(Theme.gridItemBackground, Config.surfaceOpacity)
+    property color defaultGridSelectionFill: gridFill
+    property color defaultGridHoverFill: gridFill
     property Component gridContentEffect: null
     readonly property color delegateBackdrop: hasBackground ? "transparent" : windowStyle.opacity !== undefined ? windowBackground : windowStyle.background ?? palette.background ?? defaultDelegateBackdrop
     property color defaultDelegateBackdrop: defaultWindowBackground

@@ -75,6 +75,11 @@ std::expected<void, QString> LauncherTheme::prepareVisuals() {
       {QStringLiteral("selected"), false},
       {QStringLiteral("hovered"), false},
       {QStringLiteral("active"), false},
+      {QStringLiteral("invalid"), false},
+      {QStringLiteral("stacked"), false},
+      {QStringLiteral("hasContent"), true},
+      {QStringLiteral("metadataCount"), 0},
+      {QStringLiteral("kind"), QString{}},
       {QStringLiteral("foreground"), QColor(Qt::white)},
       {QStringLiteral("muted"), QColor(Qt::lightGray)},
       {QStringLiteral("fontFamily"), QString{}},
@@ -85,6 +90,10 @@ std::expected<void, QString> LauncherTheme::prepareVisuals() {
       {u"sectionContent", m_sectionContent},
       {u"emptyContent", m_emptyContent},
       {u"loadingContent", m_loadingContent},
+      {u"gridOverlay", m_gridOverlay},
+      {u"formLabel", m_formLabel},
+      {u"detailBackground", m_detailBackground},
+      {u"previewBackground", m_previewBackground},
   });
   for (const auto &[name, component] : entries) {
     if (!component) continue;

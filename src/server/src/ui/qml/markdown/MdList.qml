@@ -9,6 +9,7 @@ ColumnLayout {
     property var blockData: ({})
     property string fontFamily: ""
     property real fontSize: Theme.regularFontSize
+    property color foreground: Theme.foreground
     property real lineHeight: 1.0
     property bool ordered: false
     property int startNumber: blockData.startNumber ?? 1
@@ -50,7 +51,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     textFormat: TextEdit.RichText
                     wrapMode: TextEdit.Wrap
-                    color: Theme.foreground
+                    color: root.foreground
                     fontSize: root.fontSize
                     lineHeight: root.lineHeight
                     Binding on font.family {
