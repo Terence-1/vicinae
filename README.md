@@ -72,9 +72,56 @@ LauncherTheme {
 }
 ```
 
-Every layout needs one `Search` region and one `Results` region. Add at most one `Footer` region to show the launcher footer. These regions arrange the existing controls, so typing, result navigation, and shortcuts still work. Compact mode and command views use the built-in layout.
+Every custom layout needs one `Search` region and one `Results` region. Add at most one `Footer` region to show the launcher footer. These regions arrange the existing controls, so typing, result navigation, and shortcuts still work. Compact mode and command views use the built-in layout.
 
 QML edits reload automatically. Vicinae keeps the last working layout if an edit is invalid. Remove `launcher.qml`, disable `launcher_window.custom_ui`, or start with `VICINAE_DISABLE_CUSTOM_UI=1` to restore the built-in layout.
+
+#### Style the launcher and popups
+
+Set `style` to a map of appearance groups. Leave `layout` unset to keep the default arrangement:
+
+```qml
+import QtQuick
+import Vicinae.Ui
+
+LauncherTheme {
+    apiVersion: 2
+    style: ({
+        palette: {
+            background: "#21182c",
+            foreground: "#f4edf9",
+            muted: "#c2b4d0",
+            selection: "#573d72"
+        },
+        typography: { family: "sans-serif", pointSize: 11 },
+        window: { borderWidth: 0, radius: 0, paddingTop: 8 },
+        search: { background: "#30233c", paddingLeft: 20 },
+        results: { height: 36, radius: 5 },
+        footer: { height: 34 },
+        popup: { borderWidth: 2, borderColor: "#a47ac9", radius: 6 }
+    })
+    background: Rectangle {
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#21182c" }
+            GradientStop { position: 1; color: "#2c1c39" }
+        }
+    }
+}
+```
+
+Component overrides take precedence over the shared palette and typography. The action panel and footer menu inherit the launcher’s surface and result highlights unless `popup` overrides them. Native popup materials and system-drawn frames retain their platform styling. The optional `background` item fills the launcher behind its content; it can show a gradient or an `Image` and does not receive pointer input.
+
+| Style group | Properties |
+| --- | --- |
+| `palette` | `background`, `foreground`, `muted`, `border`, `selection`, `selectedText`, `hover`, `hoveredText` |
+| `typography` | `family`, `pointSize` |
+| `window` | `background`, `borderColor`, `borderWidth`, `radius`, `paddingLeft`, `paddingTop`, `paddingRight`, `paddingBottom` |
+| `search` | `background`, `foreground`, `placeholder`, `height`, `paddingLeft`, `paddingRight`, `fontFamily`, `fontSize` |
+| `results` | `foreground`, `muted`, `selection`, `selectedText`, `hover`, `hoveredText`, `height`, `radius`, `inset`, `paddingLeft`, `paddingRight`, `fontFamily`, `fontSize` |
+| `footer` | `background`, `foreground`, `height` |
+| `popup` | `background`, `borderColor`, `borderWidth`, `radius`, `selection`, `hover` |
+
+Dimensions use logical pixels and font sizes use points. Set dimensions on `LauncherRegion` when a specific custom layout needs different geometry.
 
 ## Sponsors
 

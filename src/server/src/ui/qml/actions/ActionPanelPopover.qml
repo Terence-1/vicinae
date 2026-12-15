@@ -108,6 +108,13 @@ ViciPopover {
         when: stack.currentItem instanceof ActionListPanel
     }
 
+    Binding {
+        target: stack.currentItem
+        property: "appearanceOverrides"
+        value: root.appearanceOverrides
+        when: stack.currentItem instanceof ActionListPanel
+    }
+
     Connections {
         target: root.controller
         function onOpenChanged() {

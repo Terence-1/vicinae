@@ -1,4 +1,19 @@
+#include <utility>
+
 #include "launcher-theme.hpp"
+#include "launcher-theme-style.hpp"
+
+namespace {
+std::expected<QQuickItem *, QString> createItem(QQmlComponent &component, QObject &owner, QStringView name) {
+  if (!component.isReady()) return std::unexpected(QStringLiteral("Expected a %1 component").arg(name));
+  auto *object = component.create(component.creationContext());
+  if (!object) return std::unexpected(component.errorString());
+  object->setParent(&owner);
+  auto *item = qobject_cast<QQuickItem *>(object);
+  if (!item) return std::unexpected(QStringLiteral("The %1 must create a QtQuick item").arg(name));
+  return item;
+}
+} // namespace
 
 void LauncherRegion::setRole(Role role) {
   if (isComponentComplete()) return;
@@ -19,17 +34,28 @@ void LauncherRegion::setRole(Role role) {
 std::expected<void, QString> LauncherTheme::prepare() {
   if (m_apiVersion != API_VERSION)
     return std::unexpected(QStringLiteral("Unsupported launcher theme API version: %1").arg(m_apiVersion));
-  if (!m_layout || !m_layout->isReady())
-    return std::unexpected(QStringLiteral("Expected a layout component"));
+  auto style = validateLauncherStyle(m_style);
+  if (!style) return std::unexpected(style.error());
+  m_styleValues = std::move(*style);
+  if (m_background) {
+    auto background = createItem(*m_background, *this, u"background");
+    if (!background) return std::unexpected(background.error());
+    m_backgroundItem = *background;
+  }
+  if (!m_layout) return {};
 
-  auto *object = m_layout->create(m_layout->creationContext());
-  if (!object) return std::unexpected(m_layout->errorString());
-  object->setParent(this);
-  m_layoutItem = qobject_cast<QQuickItem *>(object);
-  if (!m_layoutItem) return std::unexpected(QStringLiteral("The layout must create a QtQuick item"));
+  auto layout = createItem(*m_layout, *this, u"layout");
+  if (!layout) return std::unexpected(layout.error());
+  m_layoutItem = *layout;
   if (auto collected = collectRegions(*m_layoutItem); !collected) return collected;
   if (!m_search || !m_results)
     return std::unexpected(QStringLiteral("The layout must have one Search region and one Results region"));
+  const auto searchHeight =
+      m_styleValues.value(QStringLiteral("search")).toMap().value(QStringLiteral("height"));
+  const auto footerHeight =
+      m_styleValues.value(QStringLiteral("footer")).toMap().value(QStringLiteral("height"));
+  if (searchHeight.isValid()) m_search->setImplicitHeight(searchHeight.toInt());
+  if (footerHeight.isValid() && m_footer) m_footer->setImplicitHeight(footerHeight.toInt());
   return {};
 }
 

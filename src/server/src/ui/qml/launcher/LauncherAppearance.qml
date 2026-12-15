@@ -3,27 +3,70 @@ import QtQuick
 import Vicinae
 
 QtObject {
+    property var styleValues: ({})
+    property bool hasBackground: false
     property bool active: true
-    property color windowBackground: Config.withAlpha(Theme.background, Config.windowOpacity)
+    readonly property var palette: styleValues.palette ?? ({})
+    readonly property var typography: styleValues.typography ?? ({})
+    readonly property var windowStyle: styleValues.window ?? ({})
+    readonly property var searchStyle: styleValues.search ?? ({})
+    readonly property var resultsStyle: styleValues.results ?? ({})
+    readonly property var footerStyle: styleValues.footer ?? ({})
+    readonly property var popupStyle: styleValues.popup ?? ({})
+
+    property color defaultWindowBackground: Config.withAlpha(Theme.background, Config.windowOpacity)
+    readonly property color windowBackground: windowStyle.background ?? palette.background ?? defaultWindowBackground
+    readonly property color windowBorderColor: windowStyle.borderColor ?? palette.border ?? Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
+    readonly property int windowBorderWidth: windowStyle.borderWidth ?? Config.borderWidth
+    readonly property int windowRadius: windowStyle.radius ?? Config.borderRounding
     property Component dividerComponent: null
-    property int searchBarHeight: 60
+    readonly property int searchBarHeight: searchStyle.height ?? 60
     property bool searchDividerVisible: true
     property bool overlaySearchBar: false
-    property int outerBorderWidth: Theme.mainWindowOuterBorder.a > 0 ? 1 : 0
-    property int contentInset: Config.borderWidth + outerBorderWidth
+    property int defaultOuterBorderWidth: Theme.mainWindowOuterBorder.a > 0 ? 1 : 0
+    readonly property int outerBorderWidth: windowStyle.borderWidth === 0 ? 0 : defaultOuterBorderWidth
+    property int contentInset: windowBorderWidth + outerBorderWidth
+    readonly property int leftInset: contentInset + (windowStyle.paddingLeft ?? 0)
+    readonly property int topInset: contentInset + (windowStyle.paddingTop ?? 0)
+    readonly property int rightInset: contentInset + (windowStyle.paddingRight ?? 0)
+    readonly property int bottomInset: contentInset + (windowStyle.paddingBottom ?? 0)
     property bool floatingStatusBar: Config.floatingStatusBar
     property int contentBottomInset: 0
 
-    property int rowInset: 6
-    property int rowRadius: 10
-    property int rowLeftPadding: 12
-    property int rowRightPadding: 12
+    readonly property color foreground: palette.foreground ?? Theme.foreground
+    readonly property color muted: palette.muted ?? Theme.textMuted
+    readonly property string fontFamily: typography.family ?? Theme.fontFamily
+    readonly property real fontSize: typography.pointSize ?? Theme.regularFontSize
+    readonly property color searchBackground: searchStyle.background ?? "transparent"
+    readonly property color searchForeground: searchStyle.foreground ?? foreground
+    readonly property color searchPlaceholder: searchStyle.placeholder ?? palette.muted ?? Theme.textPlaceholder
+    readonly property color searchSelection: palette.selection ?? Theme.textSelectionBg
+    readonly property color searchSelectedText: palette.selectedText ?? Theme.textSelectionFg
+    readonly property string searchFontFamily: searchStyle.fontFamily ?? fontFamily
+    readonly property real searchFontSize: searchStyle.fontSize ?? (fontSize * 1.2)
+
+    readonly property int rowHeight: resultsStyle.height ?? 38
+    readonly property int rowInset: resultsStyle.inset ?? defaultRowInset
+    readonly property int rowRadius: resultsStyle.radius ?? 10
+    readonly property int rowLeftPadding: resultsStyle.paddingLeft ?? defaultRowLeftPadding
+    readonly property int rowRightPadding: resultsStyle.paddingRight ?? defaultRowRightPadding
+    property int defaultRowInset: 6
+    property int defaultRowLeftPadding: 12
+    property int defaultRowRightPadding: 12
     property int rowTextSpacing: 6
     property int sectionHeaderHeight: 30
-    property color selectedText: Theme.listItemSelectionFg
-    property color selectedSecondaryText: Theme.listItemSecondarySelectionFg
-    property color hoveredText: Theme.listItemHoverFg
-    property color hoveredSecondaryText: Theme.listItemSecondaryHoverFg
+    readonly property color resultForeground: resultsStyle.foreground ?? foreground
+    readonly property color resultMuted: resultsStyle.muted ?? muted
+    readonly property string resultFontFamily: resultsStyle.fontFamily ?? fontFamily
+    readonly property real resultFontSize: resultsStyle.fontSize ?? fontSize
+    readonly property color selectedText: resultsStyle.selectedText ?? palette.selectedText ?? defaultSelectedText
+    readonly property color selectedSecondaryText: resultsStyle.selectedText ?? palette.selectedText ?? resultsStyle.muted ?? palette.muted ?? defaultSelectedSecondaryText
+    readonly property color hoveredText: resultsStyle.hoveredText ?? palette.hoveredText ?? defaultHoveredText
+    readonly property color hoveredSecondaryText: resultsStyle.hoveredText ?? palette.hoveredText ?? resultsStyle.muted ?? palette.muted ?? defaultHoveredSecondaryText
+    property color defaultSelectedText: Theme.listItemSelectionFg
+    property color defaultSelectedSecondaryText: Theme.listItemSecondarySelectionFg
+    property color defaultHoveredText: Theme.listItemHoverFg
+    property color defaultHoveredSecondaryText: Theme.listItemSecondaryHoverFg
     property color gridSelectionOutline: Theme.gridItemSelectionOutline
     property color gridHoverOutline: Theme.gridItemHoverOutline
     property int gridSelectionBorderWidth: 2
@@ -32,7 +75,30 @@ QtObject {
     property color gridSelectionFill: gridFill
     property color gridHoverFill: gridFill
     property Component gridContentEffect: null
-    property color delegateBackdrop: Config.withAlpha(Theme.background, Config.windowOpacity)
-    property color selectionFill: Config.withAlpha(Theme.listItemSelectionBg, Config.surfaceOpacity)
-    property color hoverFill: Config.withAlpha(Theme.listItemHoverBg, Config.surfaceOpacity)
+    readonly property color delegateBackdrop: hasBackground ? "transparent" : windowStyle.background ?? palette.background ?? defaultDelegateBackdrop
+    property color defaultDelegateBackdrop: defaultWindowBackground
+    readonly property color selectionFill: resultsStyle.selection ?? palette.selection ?? defaultSelectionFill
+    readonly property color hoverFill: resultsStyle.hover ?? palette.hover ?? defaultHoverFill
+    property color defaultSelectionFill: Config.withAlpha(Theme.listItemSelectionBg, Config.surfaceOpacity)
+    property color defaultHoverFill: Config.withAlpha(Theme.listItemHoverBg, Config.surfaceOpacity)
+
+    readonly property color footerBackground: footerStyle.background ?? palette.background ?? Config.withAlpha(Theme.statusBarBackground, (floatingStatusBar ? 0.78 : 1.0) * Config.windowOpacity)
+    readonly property color footerForeground: footerStyle.foreground ?? foreground
+    readonly property int footerHeight: footerStyle.height ?? 41
+    readonly property var popupOverrides: ({
+            background: popupStyle.background ?? windowStyle.background ?? palette.background,
+            borderColor: popupStyle.borderColor ?? windowStyle.borderColor ?? palette.border,
+            borderWidth: popupStyle.borderWidth ?? windowStyle.borderWidth,
+            radius: popupStyle.radius ?? windowStyle.radius,
+            selection: popupStyle.selection ?? resultsStyle.selection ?? palette.selection,
+            hover: popupStyle.hover ?? resultsStyle.hover ?? palette.hover,
+            selectedText: resultsStyle.selectedText ?? palette.selectedText,
+            foreground: palette.foreground,
+            muted: palette.muted,
+            fontFamily: typography.family,
+            fontSize: typography.pointSize,
+            rowHeight: resultsStyle.height,
+            rowRadius: resultsStyle.radius,
+            rowInset: resultsStyle.inset
+        })
 }

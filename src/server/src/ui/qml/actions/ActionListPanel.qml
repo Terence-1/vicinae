@@ -8,6 +8,8 @@ Item {
     id: root
 
     property PopupMaterialStyle popupStyle: null
+    property var appearanceOverrides: ({})
+    readonly property color dividerColor: Config.withAlpha(appearanceOverrides.muted ?? Theme.divider, 0.5)
     required property ActionPanelModel model
     property var boundActions: root.model
     property ActionPanelController controller: Launcher.actionPanel
@@ -116,7 +118,7 @@ Item {
             id: emptyLabel
             visible: root._empty
             text: root.emptyText
-            color: Theme.textMuted
+            color: root.appearanceOverrides.muted ?? Theme.textMuted
             font.pointSize: Theme.smallerFontSize
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -179,7 +181,7 @@ Item {
                             anchors.centerIn: parent
                             width: parent.width - 24
                             height: 1
-                            color: Config.withAlpha(Theme.divider, 0.5)
+                            color: root.dividerColor
                         }
                     }
                 }
@@ -188,6 +190,7 @@ Item {
                     id: actionComponent
                     ActionItemDelegate {
                         popupStyle: root.popupStyle
+                        appearanceOverrides: root.appearanceOverrides
                         width: delegateLoader.width
                         title: delegateLoader.title
                         iconSource: delegateLoader.iconSource
@@ -213,7 +216,7 @@ Item {
             id: divider
             Layout.fillWidth: true
             implicitHeight: 1
-            color: Config.withAlpha(Theme.divider, 0.5)
+            color: root.dividerColor
         }
 
         Item {
@@ -228,7 +231,7 @@ Item {
                 spacing: 8
 
                 ViciImage {
-                    source: Img.icon(BuiltinIcon.MagnifyingGlass).withFillColor(Theme.foreground)
+                    source: Img.icon(BuiltinIcon.MagnifyingGlass).withFillColor(root.appearanceOverrides.foreground ?? Theme.foreground)
                     sourceSize.width: 14
                     sourceSize.height: 14
                     Layout.preferredWidth: 14
@@ -242,8 +245,9 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     verticalAlignment: TextInput.AlignVCenter
-                    font.pointSize: Theme.smallerFontSize
-                    color: Theme.foreground
+                    font.family: root.appearanceOverrides.fontFamily ?? Theme.fontFamily
+                    font.pointSize: root.appearanceOverrides.fontSize ?? Theme.smallerFontSize
+                    color: root.appearanceOverrides.foreground ?? Theme.foreground
                     selectionColor: Theme.textSelectionBg
                     selectedTextColor: Theme.textSelectionFg
                     clip: true
@@ -252,7 +256,7 @@ Item {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
                         text: root.filterPlaceholder
-                        color: Theme.textPlaceholder
+                        color: root.appearanceOverrides.muted ?? Theme.textPlaceholder
                         font: filterInput.font
                         visible: !filterInput.text
                     }

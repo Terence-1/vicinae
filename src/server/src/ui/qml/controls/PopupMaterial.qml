@@ -5,7 +5,7 @@ import Vicinae
 Item {
     id: root
 
-    readonly property int _radius: Math.min(Config.borderRounding, 15)
+    property real cornerRadius: Math.min(Config.borderRounding, 15)
     readonly property alias macImpl: macLoader.item
     readonly property PopupMaterialStyle style: (macLoader.item as PopupMaterialStyle) ?? defaultStyle
 
@@ -19,7 +19,7 @@ Item {
     readonly property bool _nativeWindow: _window !== null && (_window.flags & Qt.WindowType_Mask) === Qt.Popup
 
     WindowMaterial.enabled: root._nativeWindow && Config.blurEnabled
-    WindowMaterial.radius: _radius
+    WindowMaterial.radius: root.cornerRadius
 
     Loader {
         id: macLoader

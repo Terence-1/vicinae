@@ -6,8 +6,9 @@ import Vicinae
 Item {
     id: root
     required property Item commandView
+    required property LauncherAppearance appearance
     property int horizontalPadding: 16
-    property real textSize: Theme.regularFontSize * 1.2
+    property real textSize: appearance.searchFontSize
     property bool flatAccessories: false
 
     function focusInput(selectText = true) {
@@ -18,10 +19,16 @@ Item {
             searchInput.selectAll();
     }
 
+    Rectangle {
+        anchors.fill: parent
+        visible: root.appearance.searchBackground.a > 0
+        color: root.appearance.searchBackground
+    }
+
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: root.horizontalPadding
-        anchors.rightMargin: root.horizontalPadding
+        anchors.leftMargin: root.appearance.searchStyle.paddingLeft ?? root.horizontalPadding
+        anchors.rightMargin: root.appearance.searchStyle.paddingRight ?? root.horizontalPadding
         spacing: Launcher.hasCompleter ? 4 : 12
 
         ViciImage {
@@ -60,11 +67,11 @@ Item {
                 Accessible.description: Launcher.searchPlaceholder
                 anchors.fill: parent
                 verticalAlignment: TextInput.AlignVCenter
-                font.family: Theme.fontFamily
+                font.family: root.appearance.searchFontFamily
                 font.pointSize: root.textSize
-                color: Theme.foreground
-                selectionColor: Theme.textSelectionBg
-                selectedTextColor: Theme.textSelectionFg
+                color: root.appearance.searchForeground
+                selectionColor: root.appearance.searchSelection
+                selectedTextColor: root.appearance.searchSelectedText
                 clip: true
                 readOnly: !Launcher.searchInteractive
                 echoMode: Launcher.searchRedacted ? TextInput.Password : TextInput.Normal
@@ -77,7 +84,7 @@ Item {
                     anchors.fill: parent
                     verticalAlignment: Text.AlignVCenter
                     text: Launcher.hasCompleter ? "..." : Launcher.searchPlaceholder
-                    color: Theme.textPlaceholder
+                    color: root.appearance.searchPlaceholder
                     font: searchInput.font
                     visible: !searchInput.displayText && Launcher.searchInteractive
                 }

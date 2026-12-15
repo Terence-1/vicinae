@@ -10,7 +10,7 @@ import Vicinae.Ui as Ui
 LauncherWindowBase {
     id: root
 
-    property int cornerRadius: Config.borderRounding
+    property int cornerRadius: appearance.windowRadius
     property bool blurEnabled: Config.blurEnabled
     property bool shadowEnabled: shadowPadding > 0
     property color csdShadowColor: Config.withAlpha(Theme.csdShadowColor, Theme.csdShadowColor.a * Config.windowOpacity)
@@ -19,6 +19,7 @@ LauncherWindowBase {
     property Component contentEffect: null
     property Component searchBarComponent: SearchBar {
         commandView: root.commandView
+        appearance: root.appearance
     }
     property Component statusBarComponent: LauncherStatusBar {
         backdrop: root.popupBackdrop
@@ -26,11 +27,12 @@ LauncherWindowBase {
         windowHeight: root._h
         windowWidth: root._w
         inset: root.appearance.contentInset
+        appearance: root.appearance
     }
     readonly property Item commandView: (commandStack.currentItem as LauncherPage)?.view ?? null
     readonly property Item pageHeader: (commandView as LauncherView)?.header ?? null
     readonly property Item pageFooter: (commandView as LauncherView)?.footer ?? null
-    readonly property Ui.LauncherTheme activeTheme: Launcher.atRoot && !Launcher.compacted && !Launcher.hasOverlay ? Launcher.theme : null
+    readonly property Ui.LauncherTheme activeTheme: Launcher.theme?.layoutItem && Launcher.atRoot && !Launcher.compacted && !Launcher.hasOverlay ? Launcher.theme : null
     readonly property bool showStandardFooter: Launcher.statusBarVisible && (!activeTheme || activeTheme.footerRegion !== null)
     readonly property Item footerPopupAnchor: floatingStatusBar.visible ? ((floatingStatusBar.item as LauncherStatusBar)?.popupAnchor ?? floatingStatusBar) : bottomPopupAnchor
     headerVisible: pageHeader !== null || Launcher.searchVisible
@@ -50,7 +52,7 @@ LauncherWindowBase {
 
     readonly property int _w: Launcher.overrideWidth || Config.windowWidth
     readonly property int _h: Launcher.overrideHeight || Config.windowHeight
-    readonly property int _contentH: Launcher.compacted ? root.appearance.searchBarHeight + 2 * root.appearance.contentInset : root._h
+    readonly property int _contentH: Launcher.compacted ? root.appearance.searchBarHeight + root.appearance.topInset + root.appearance.bottomInset : root._h
     readonly property int expandedHeight: root._h + 2 * shadowPadding
     property point frameOrigin: Qt.point(0, 0)
     property size frameSize: Qt.size(width, height)
@@ -58,6 +60,18 @@ LauncherWindowBase {
     property bool sceneDragGuides: false
     property bool popupsCanLeave: false
     property int dragModifier: Qt.ControlModifier
+
+    Binding {
+        target: root.appearance
+        property: "styleValues"
+        value: Launcher.theme?.styleValues ?? ({})
+    }
+
+    Binding {
+        target: root.appearance
+        property: "hasBackground"
+        value: (Launcher.theme?.backgroundItem ?? null) !== null
+    }
 
     width: root._w + 2 * shadowPadding
     height: expandedHeight
@@ -93,7 +107,7 @@ LauncherWindowBase {
                 y: root.shadowPadding
                 width: root._w
                 height: root._contentH
-                radius: Config.borderRounding
+                radius: root.cornerRadius
                 color: "white"
             }
         }
@@ -131,7 +145,7 @@ LauncherWindowBase {
             Rectangle {
                 visible: Launcher.compacted
                 width: root._w
-                height: root.appearance.searchBarHeight + 2 * root.appearance.contentInset
+                height: root._contentH
                 radius: root.cornerRadius
                 color: root.appearance.windowBackground
             }
@@ -139,11 +153,11 @@ LauncherWindowBase {
             SourceBlendRect {
                 visible: Launcher.compacted && !root.nativeChrome
                 width: root._w
-                height: root.appearance.searchBarHeight + 2 * root.appearance.contentInset
+                height: root._contentH
                 radius: root.cornerRadius
                 overlay: true
-                borderColor: Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
-                borderWidth: Config.borderWidth
+                borderColor: root.appearance.windowBorderColor
+                borderWidth: root.appearance.windowBorderWidth
                 outerBorderColor: Config.withAlpha(Theme.mainWindowOuterBorder, Theme.mainWindowOuterBorder.a * Config.windowOpacity)
                 outerBorderWidth: root.appearance.outerBorderWidth
             }
@@ -156,9 +170,54 @@ LauncherWindowBase {
                 color: root.appearance.windowBackground
             }
 
+            Item {
+                id: backgroundSlot
+                width: content.width
+                height: root._contentH
+                visible: root.appearance.hasBackground
+                enabled: false
+                clip: true
+                Accessible.ignored: true
+                layer.enabled: visible && root.cornerRadius > 0
+                layer.effect: MultiEffect {
+                    autoPaddingEnabled: false
+                    maskEnabled: true
+                    maskSource: backgroundMask
+                }
+
+                Rectangle {
+                    id: backgroundMask
+                    anchors.fill: parent
+                    visible: false
+                    radius: root.cornerRadius
+                    layer.enabled: backgroundSlot.layer.enabled
+                }
+
+                Binding {
+                    target: Launcher.theme?.backgroundItem ?? null
+                    property: "parent"
+                    value: backgroundSlot
+                }
+
+                Binding {
+                    target: Launcher.theme?.backgroundItem ?? null
+                    property: "width"
+                    value: backgroundSlot.width
+                }
+
+                Binding {
+                    target: Launcher.theme?.backgroundItem ?? null
+                    property: "height"
+                    value: backgroundSlot.height
+                }
+            }
+
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: root.appearance.contentInset
+                anchors.leftMargin: root.appearance.leftInset
+                anchors.topMargin: root.appearance.topInset
+                anchors.rightMargin: root.appearance.rightInset
+                anchors.bottomMargin: root.appearance.bottomInset
                 spacing: 0
                 visible: !root.activeTheme && !Launcher.hasOverlay
 
@@ -186,7 +245,10 @@ LauncherWindowBase {
             Item {
                 id: themeViewport
                 anchors.fill: parent
-                anchors.margins: root.appearance.contentInset
+                anchors.leftMargin: root.appearance.leftInset
+                anchors.topMargin: root.appearance.topInset
+                anchors.rightMargin: root.appearance.rightInset
+                anchors.bottomMargin: root.appearance.bottomInset
                 visible: root.activeTheme !== null
 
                 Binding {
@@ -234,9 +296,9 @@ LauncherWindowBase {
             Loader {
                 id: searchBar
                 parent: root.activeTheme?.searchRegion ?? content
-                x: root.activeTheme ? 0 : root.appearance.contentInset
-                y: root.activeTheme ? 0 : root.appearance.contentInset
-                width: root.activeTheme ? parent.width : parent.width - 2 * root.appearance.contentInset
+                x: root.activeTheme ? 0 : root.appearance.leftInset
+                y: root.activeTheme ? 0 : root.appearance.topInset
+                width: root.activeTheme ? parent.width : parent.width - root.appearance.leftInset - root.appearance.rightInset
                 height: root.activeTheme ? parent.height : root.headerHeight
                 visible: root.headerVisible && !Launcher.hasOverlay
                 enabled: !Launcher.alertModel.visible
@@ -318,8 +380,8 @@ LauncherWindowBase {
                 anchors.fill: parent
                 radius: root.cornerRadius
                 overlay: true
-                borderColor: Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
-                borderWidth: Config.borderWidth
+                borderColor: root.appearance.windowBorderColor
+                borderWidth: root.appearance.windowBorderWidth
                 outerBorderColor: Config.withAlpha(Theme.mainWindowOuterBorder, Theme.mainWindowOuterBorder.a * Config.windowOpacity)
                 outerBorderWidth: root.appearance.outerBorderWidth
             }
@@ -337,6 +399,7 @@ LauncherWindowBase {
                 id: actionPanelPopover
                 parent: root.footerPopupAnchor
                 controller: Launcher.actionPanel
+                appearanceOverrides: root.appearance.popupOverrides
                 maxHeight: Math.round(frame.height * 0.55)
             }
 
@@ -344,6 +407,7 @@ LauncherWindowBase {
                 id: footerMenuPopover
                 parent: root.footerPopupAnchor
                 controller: Launcher.footerPanel
+                appearanceOverrides: root.appearance.popupOverrides
                 alignLeft: true
                 maxHeight: Math.round(frame.height * 0.55)
             }

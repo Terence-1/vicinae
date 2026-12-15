@@ -10,8 +10,9 @@ Item {
     required property int windowHeight
     required property int windowWidth
     required property int inset
+    required property LauncherAppearance appearance
     readonly property alias popupAnchor: footer
-    implicitHeight: 41 + root.inset
+    implicitHeight: root.appearance.footerHeight + root.inset
     clip: true
 
     readonly property int backdropPad: 64
@@ -51,7 +52,7 @@ Item {
         height: root.windowHeight
         anchors.bottom: parent.bottom
         radius: root.windowRadius
-        color: Config.withAlpha(Theme.statusBarBackground, (Config.floatingStatusBar ? 0.78 : 1.0) * Config.windowOpacity)
+        color: root.appearance.footerBackground
     }
 
     ViciDivider {
@@ -64,13 +65,14 @@ Item {
 
     Footer {
         id: footer
+        appearance: root.appearance
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.leftMargin: root.inset
         anchors.rightMargin: root.inset
         anchors.bottomMargin: root.inset
-        height: 40
+        height: Math.max(0, root.height - root.inset - 1)
     }
 
     Item {

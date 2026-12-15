@@ -5,7 +5,7 @@ import Vicinae
 
 SelectableDelegate {
     id: root
-    height: 38
+    height: root.appearance.rowHeight
 
     Accessible.role: Accessible.ListItem
     Accessible.name: itemTitle
@@ -30,8 +30,8 @@ SelectableDelegate {
 
         Item {
             visible: root.itemIconSource !== ""
-            Layout.preferredWidth: 26
-            Layout.preferredHeight: 26
+            Layout.preferredWidth: Math.min(26, root.height)
+            Layout.preferredHeight: Layout.preferredWidth
             Layout.alignment: Qt.AlignVCenter
 
             ViciImage {
@@ -45,7 +45,7 @@ SelectableDelegate {
                 width: 4
                 height: 4
                 radius: 2
-                color: Theme.textMuted
+                color: root.appearance.resultMuted
                 anchors.top: parent.bottom
                 anchors.topMargin: 1
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -70,8 +70,9 @@ SelectableDelegate {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, textRow.availableForText - textRow.subtitleReserved)
                 text: root.itemTitle
-                color: root.selected ? root.appearance.selectedText : root.hovered ? root.appearance.hoveredText : Theme.foreground
-                font.pointSize: Theme.regularFontSize
+                color: root.selected ? root.appearance.selectedText : root.hovered ? root.appearance.hoveredText : root.appearance.resultForeground
+                font.family: root.appearance.resultFontFamily
+                font.pointSize: root.appearance.resultFontSize
                 elide: Text.ElideRight
                 maximumLineCount: 1
             }
@@ -84,8 +85,9 @@ SelectableDelegate {
                 anchors.baseline: titleText.baseline
                 width: Math.min(implicitWidth, Math.max(0, textRow.availableForText - titleText.width - textRow.spacing))
                 text: root.itemSubtitle
-                color: root.selected ? root.appearance.selectedSecondaryText : root.hovered ? root.appearance.hoveredSecondaryText : Theme.textMuted
-                font.pointSize: Theme.regularFontSize
+                color: root.selected ? root.appearance.selectedSecondaryText : root.hovered ? root.appearance.hoveredSecondaryText : root.appearance.resultMuted
+                font.family: root.appearance.resultFontFamily
+                font.pointSize: root.appearance.resultFontSize
                 elide: Text.ElideRight
                 maximumLineCount: 1
             }
@@ -101,11 +103,11 @@ SelectableDelegate {
 
             ShortcutBadge {
                 id: shortcutBadge
-                visible: root.itemShortcutTokens.length > 0
+                visible: (root.itemShortcutTokens?.length ?? 0) > 0
                 anchors.left: aliasBadge.visible ? aliasBadge.right : (subtitleText.visible ? subtitleText.right : titleText.right)
                 anchors.leftMargin: visible ? textRow.spacing + textRow.shortcutLeadingSpace : 0
                 anchors.verticalCenter: parent.verticalCenter
-                tokens: root.itemShortcutTokens
+                tokens: root.itemShortcutTokens ?? []
             }
         }
 
@@ -123,7 +125,7 @@ SelectableDelegate {
                     ];
                 return [];
             }
-            defaultColor: root.selected ? root.appearance.selectedSecondaryText : root.hovered ? root.appearance.hoveredSecondaryText : Theme.textMuted
+            defaultColor: root.selected ? root.appearance.selectedSecondaryText : root.hovered ? root.appearance.hoveredSecondaryText : root.appearance.resultMuted
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.maximumWidth: implicitWidth

@@ -3,23 +3,22 @@ import QtQuick
 import Vicinae
 
 LauncherAppearance {
-    windowBackground: MaterialColorsMacOS.tint(Theme.background, Config.windowOpacity)
+    defaultWindowBackground: MaterialColorsMacOS.tint(Theme.background, Config.windowOpacity)
     dividerComponent: ContentDividerMacOS {}
     searchDividerVisible: false
     overlaySearchBar: true
     contentInset: 0
     floatingStatusBar: true
     contentBottomInset: 24
-    rowInset: 8
-    rowRadius: 10
-    rowLeftPadding: 14
-    rowRightPadding: 16
+    defaultRowInset: 8
+    defaultRowLeftPadding: 14
+    defaultRowRightPadding: 16
     rowTextSpacing: 10
     sectionHeaderHeight: 24
-    selectedText: Config.blurEnabled ? Theme.foreground : Theme.listItemSelectionFg
-    selectedSecondaryText: Config.blurEnabled ? Theme.textMuted : Theme.listItemSecondarySelectionFg
-    hoveredText: Config.blurEnabled ? Theme.foreground : Theme.listItemHoverFg
-    hoveredSecondaryText: Config.blurEnabled ? Theme.textMuted : Theme.listItemSecondaryHoverFg
+    defaultSelectedText: Config.blurEnabled ? Theme.foreground : Theme.listItemSelectionFg
+    defaultSelectedSecondaryText: Config.blurEnabled ? Theme.textMuted : Theme.listItemSecondarySelectionFg
+    defaultHoveredText: Config.blurEnabled ? Theme.foreground : Theme.listItemHoverFg
+    defaultHoveredSecondaryText: Config.blurEnabled ? Theme.textMuted : Theme.listItemSecondaryHoverFg
     gridSelectionOutline: {
         if (!Config.blurEnabled)
             return Config.withAlpha(Theme.foreground, Theme.isDark ? 0.72 : 0.5);
@@ -32,7 +31,7 @@ LauncherAppearance {
     gridSelectionFill: Config.blurEnabled ? MaterialColorsMacOS.selection(active) : gridFill
     gridHoverFill: Config.blurEnabled ? MaterialColorsMacOS.hover : gridFill
     gridContentEffect: RoundedClipMacOS {}
-    delegateBackdrop: "transparent"
-    selectionFill: Config.blurEnabled ? MaterialColorsMacOS.selection(active) : Config.withAlpha(Theme.listItemSelectionBg, Config.surfaceOpacity)
-    hoverFill: Config.blurEnabled ? MaterialColorsMacOS.hover : Config.withAlpha(Theme.foreground, Theme.isDark ? 0.055 : 0.035)
+    defaultDelegateBackdrop: "transparent"
+    defaultSelectionFill: Config.blurEnabled ? MaterialColorsMacOS.selection(active) : Config.withAlpha(Theme.listItemSelectionBg, Config.surfaceOpacity)
+    defaultHoverFill: Config.blurEnabled ? MaterialColorsMacOS.hover : Config.withAlpha(Theme.foreground, Theme.isDark ? 0.055 : 0.035)
 }

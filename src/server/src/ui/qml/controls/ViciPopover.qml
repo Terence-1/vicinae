@@ -14,13 +14,14 @@ Popup {
     property real animationAnchorY: 0.5
     property real backgroundOpacity: isNativeWindow ? Config.popupOpacity : 1
     property real frostedOpacity: 0.85
+    property var appearanceOverrides: ({})
 
     readonly property alias popupMaterial: materialImpl
     readonly property bool isNativeWindow: popupType === Popup.Window
     readonly property bool hasNativeAnimation: nativeAnimationEnabled && isNativeWindow && popupMaterial.macImpl !== null
 
     popupType: nativeWindow ? Popup.Window : Popup.Item
-    padding: 1
+    padding: Math.max(1, popoverBackground.borderWidth)
 
     onAboutToShow: if (popupMaterial.macImpl)
         // qmllint disable missing-property
@@ -77,13 +78,16 @@ Popup {
     }
 
     background: PopoverBackground {
+        id: popoverBackground
         surfaceComponent: materialImpl.style.backgroundComponent
         popup: root
         backgroundOpacity: root.backgroundOpacity
         frostedOpacity: root.frostedOpacity
+        appearanceOverrides: root.appearanceOverrides
 
         PopupMaterial {
             id: materialImpl
+            cornerRadius: popoverBackground.surfaceRadius
         }
     }
 }

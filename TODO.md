@@ -34,9 +34,11 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 2. Unify styling and inheritance
 
-- [ ] Define shared palette and typography, with overrides grouped by window, search, results, footer, and popup. Resolve styles in this order: **component override → shared theme style → platform and built-in defaults**.
-- [ ] Support backgrounds (including images and gradients), dimensions, spacing, per-side insets, borders and outlines, and normal/selected/hovered styles.
-- [ ] Preserve popup inheritance and native material behavior. Allow an independent popup outline so a borderless launcher can still have an outlined action panel.
+- [x] Define shared palette and typography, with overrides grouped by window, search, results, footer, and popup. Resolve styles in this order: **component override → shared theme style → platform and built-in defaults**.
+- [x] Support backgrounds (including images and gradients), dimensions, spacing, per-side insets, borders and outlines, and normal/selected/hovered styles.
+- [x] Share launcher styles with popups and allow an independent outline. Native popup materials remain in use where supported.
+
+**Verified:** [Linux build, lint, and tests](https://github.com/Terence-1/vicinae/actions/runs/49496639713) passed. The VM demonstrated a [borderless launcher with an outlined panel](build/screenshots/vicinae-theme-phase-2/independent-outline.png), [live palette changes](build/screenshots/vicinae-theme-phase-2/live-reload.png), and an [image background](build/screenshots/vicinae-theme-phase-2/image-background.png).
 
 ## 3. Complete result presentation
 
