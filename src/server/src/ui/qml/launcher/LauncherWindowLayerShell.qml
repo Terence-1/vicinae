@@ -32,7 +32,9 @@ LauncherWindow {
     frameOrigin: Qt.point(launcherPosition.x - shadowPadding, launcherPosition.y - shadowPadding)
     frameSize: Qt.size(_w + 2 * shadowPadding, expandedHeight)
 
-    // the compositor sizes the surface to the zone
+    // The compositor sizes the zone independently of the launcher frame.
+    width: Screen.width
+    height: Screen.height
     minimumWidth: 0
     maximumWidth: 16777215
     minimumHeight: 0
