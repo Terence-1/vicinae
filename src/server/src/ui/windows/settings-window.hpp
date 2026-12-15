@@ -15,6 +15,8 @@ class KeyboardBridge;
 class GlobalShortcutBridge;
 class PlatformBridge;
 class GeneralSettingsModel;
+class LauncherThemeSettingsModel;
+class LauncherThemeLoader;
 class KeybindSettingsModel;
 class ExtensionSettingsModel;
 class SettingsSidebarModel;
@@ -45,12 +47,13 @@ private:
   Q_PROPERTY(QString buildInfo READ buildInfo CONSTANT)
   Q_PROPERTY(QString headline READ headline CONSTANT)
   Q_PROPERTY(GeneralSettingsModel *generalModel READ generalModel CONSTANT)
+  Q_PROPERTY(LauncherThemeSettingsModel *launcherThemeModel READ launcherThemeModel CONSTANT)
   Q_PROPERTY(KeybindSettingsModel *keybindModel READ keybindModel CONSTANT)
   Q_PROPERTY(ExtensionSettingsModel *extensionModel READ extensionModel CONSTANT)
   Q_PROPERTY(AISettingsModel *aiModel READ aiModel CONSTANT)
 
 public:
-  explicit SettingsWindow(ApplicationContext &ctx, QObject *parent = nullptr);
+  explicit SettingsWindow(ApplicationContext &ctx, LauncherThemeLoader &themes, QObject *parent = nullptr);
 
   QString currentPage() const { return m_route.page; }
   void setCurrentPage(const QString &page);
@@ -70,6 +73,7 @@ public:
   QString headline() const;
 
   GeneralSettingsModel *generalModel() const { return m_generalModel; }
+  LauncherThemeSettingsModel *launcherThemeModel() const { return m_launcherThemeModel; }
   KeybindSettingsModel *keybindModel() const { return m_keybindModel; }
   ExtensionSettingsModel *extensionModel() const { return m_extensionModel; }
   AISettingsModel *aiModel() const { return m_aiModel; }
@@ -106,9 +110,11 @@ private:
   void reloadRoot();
 
   ApplicationContext &m_ctx;
+  LauncherThemeLoader &m_themes;
   QQmlApplicationEngine m_engine;
   ConfigBridge *m_configBridge = nullptr;
   GeneralSettingsModel *m_generalModel = nullptr;
+  LauncherThemeSettingsModel *m_launcherThemeModel = nullptr;
   KeybindSettingsModel *m_keybindModel = nullptr;
   ExtensionSettingsModel *m_extensionModel = nullptr;
   SettingsSidebarModel *m_sidebarModel = nullptr;

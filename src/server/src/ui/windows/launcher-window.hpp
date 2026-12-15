@@ -91,7 +91,7 @@ private:
   Q_PROPERTY(QSize themeWorkArea READ themeWorkArea NOTIFY themeWorkAreaChanged)
 
 public:
-  explicit LauncherWindow(ApplicationContext &ctx, QObject *parent = nullptr);
+  explicit LauncherWindow(ApplicationContext &ctx, LauncherThemeLoader &themes, QObject *parent = nullptr);
 
   bool atRoot() const { return m_atRoot; }
   bool canAskAI() const { return m_canAskAI; }
@@ -231,7 +231,7 @@ private:
   ActionPanelController *m_footerPanel;
   AlertModel *m_alertModel = nullptr;
   ConfigBridge *m_configBridge;
-  LauncherThemeLoader *m_themeLoader;
+  LauncherThemeLoader &m_themeLoader;
 
   QQmlApplicationEngine m_engine;
   QQuickWindow *m_window = nullptr;

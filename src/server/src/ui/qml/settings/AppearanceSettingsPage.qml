@@ -90,6 +90,16 @@ Flickable {
         }
 
         SettingsSectionLabel {
+            text: qsTr("Launcher layout")
+            Layout.topMargin: 24
+            Layout.bottomMargin: 10
+        }
+
+        LauncherThemeSettings {
+            model: Settings.launcherThemeModel
+        }
+
+        SettingsSectionLabel {
             text: qsTr("Window")
             Layout.topMargin: 24
             Layout.bottomMargin: 10

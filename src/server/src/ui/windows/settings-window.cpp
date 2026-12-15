@@ -6,6 +6,7 @@
 #include "ui/settings/ai-settings-model.hpp"
 #include "ui/settings/extension-settings-model.hpp"
 #include "ui/settings/general-settings-model.hpp"
+#include "ui/settings/launcher-theme-settings-model.hpp"
 #include "ui/image/image-source.hpp"
 #include "ui/bridges/keyboard-bridge.hpp"
 #include "ui/bridges/global-shortcut-bridge.hpp"
@@ -35,7 +36,8 @@
 #include "ui/quick/macos-chrome-attached.hpp"
 #endif
 
-SettingsWindow::SettingsWindow(ApplicationContext &ctx, QObject *parent) : QObject(parent), m_ctx(ctx) {}
+SettingsWindow::SettingsWindow(ApplicationContext &ctx, LauncherThemeLoader &themes, QObject *parent)
+    : QObject(parent), m_ctx(ctx), m_themes(themes) {}
 
 void SettingsWindow::ensureInitialized() {
   if (m_initialized) return;
@@ -43,6 +45,7 @@ void SettingsWindow::ensureInitialized() {
 
   m_configBridge = new ConfigBridge(ConfigBridge::OpaqueSurfaces, this);
   m_generalModel = new GeneralSettingsModel(this);
+  m_launcherThemeModel = new LauncherThemeSettingsModel(*m_ctx.services->config(), m_themes, this);
   m_keybindModel = new KeybindSettingsModel(this);
   m_extensionModel = new ExtensionSettingsModel(*m_ctx.services->tools(), this);
   m_sidebarModel = new SettingsSidebarModel(m_extensionModel, *m_ctx.services->tools(), this);

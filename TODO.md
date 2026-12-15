@@ -64,8 +64,10 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 6. Ship theme authoring and management
 
-- [ ] Add named theme directories, metadata, previews, and a selector. Provide reload diagnostics with file and line information, last-good recovery, and safe mode. Document that QML themes execute code.
-- [ ] Document the public API and ship these reference themes: **Default Vicinae**, **Minimal Plum** (clock-only footer), **Rofi Classic** (compact vertical), **Dmenu** (single-row), and **Application Grid**. Each must work on the same binary without private imports.
+- [x] Add named theme directories, metadata, previews, and a selector. Provide reload diagnostics with file and line information where available, last-good recovery, and safe mode. Document that QML themes execute code.
+- [x] Document the public API and ship **Default Vicinae**, **Minimal Plum** (clock-only footer), **Rofi Classic** (compact vertical), **Dmenu** (single-row), and **Application Grid**. All five work on the same binary without private imports.
+
+**Verified:** [Linux build, lint, and tests](https://github.com/Terence-1/vicinae/actions/runs/49505281918) passed. The VM captured the [selector and preview](build/screenshots/vicinae-theme-phase-6/selector.png), the [clock-only footer](build/screenshots/vicinae-theme-phase-6/minimal-plum.png), [Dmenu](build/screenshots/vicinae-theme-phase-6/dmenu.png), and the [Application Grid](build/screenshots/vicinae-theme-phase-6/application-grid.png). An invalid [named theme edit](build/screenshots/vicinae-theme-phase-6/reload-diagnostic.png) kept the last good theme, and [safe mode](build/screenshots/vicinae-theme-phase-6/safe-mode.png) used stock.
 
 ## 7. Extend beyond launcher parity
 

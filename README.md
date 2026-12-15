@@ -47,7 +47,11 @@ Everything you need to know to get started with Vicinae is at [vicinae.com](http
 
 ### Custom launcher layouts
 
-Set `launcher_window.custom_ui` to `true` in `settings.json`, then save a trusted QML layout in `ui/launcher.qml` in your Vicinae configuration directory (normally `~/.config/vicinae` on Linux). QML themes execute code in Vicinae’s process.
+Choose **Settings → Appearance → Launcher layout** to select Default Vicinae, Minimal Plum, Rofi Classic, Dmenu, Application Grid, or a local theme. The selector shows a preview and reports reload errors. **Reload** also refreshes the list of theme directories. QML themes execute code with Vicinae's privileges; use only themes you trust.
+
+To install a named theme, create `ui/themes/<id>/launcher.qml` inside the Vicinae configuration directory. Add `metadata.json` next to it with optional `name`, `description`, and `preview` fields. The preview is an image filename in the same directory. Choose it in Settings, or set `launcher_window.custom_ui` to `true` and `launcher_window.custom_theme` to `"user:<id>"`. The reference themes use `builtin:minimal-plum`, `builtin:rofi-classic`, `builtin:dmenu`, and `builtin:application-grid`.
+
+The `"local"` selection loads `ui/launcher.qml` directly, using the same opt-in setting. Edits reload automatically. An invalid edit leaves the last valid layout active and reports the source location when QML supplies one. To restore the stock layout, remove the selected file, choose Default Vicinae, or set `launcher_window.custom_ui` to `false`. Restart with `VICINAE_DISABLE_CUSTOM_UI=1` to bypass all custom themes in safe mode.
 
 This example puts search below the results and omits the footer:
 
@@ -73,8 +77,6 @@ LauncherTheme {
 ```
 
 Every custom layout needs one `Search` region and one `Results` region. Add at most one `Footer` region to show the launcher footer. These regions arrange the existing controls, so typing, result navigation, and shortcuts still work. Compact mode and command views use the built-in layout.
-
-QML edits reload automatically. Vicinae keeps the last working layout if an edit is invalid. Remove `launcher.qml`, disable `launcher_window.custom_ui`, or start with `VICINAE_DISABLE_CUSTOM_UI=1` to restore the built-in layout.
 
 #### Style the launcher and popups
 
