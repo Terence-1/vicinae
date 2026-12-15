@@ -118,7 +118,8 @@ ViciPopover {
                 implicitHeight: root.buttonHeight
                 variant: "tinted"
                 text: Launcher.alertModel.confirmText
-                foreground: Launcher.alertModel.confirmColor
+                foreground: root.appearanceOverrides.foreground ?? Launcher.alertModel.confirmColor
+                tint: Launcher.alertModel.confirmColor
                 fontFamily: root.textFamily
                 fontSize: root.textSize
                 activeFocusOnTab: true

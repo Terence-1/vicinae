@@ -12,6 +12,7 @@ Rectangle {
     property bool bordered: false
     property color foreground: root.variant === "accent" ? Theme.accentForeground : Theme.foreground
     property color secondaryTint: Theme.foreground
+    property color tint: foreground
     property string fontFamily: Theme.fontFamily
     property real fontSize: Theme.regularFontSize
     property real iconSize: 16
@@ -46,7 +47,7 @@ Rectangle {
         case "accent":
             return root._raised ? Qt.lighter(Theme.accent, 1.08) : Theme.accent;
         case "tinted":
-            return Config.withAlpha(root.foreground, root._raised ? 0.24 : 0.14);
+            return Config.withAlpha(root.tint, root._raised ? 0.24 : 0.14);
         case "ghost":
         default:
             return root._raised ? Config.withAlpha(Theme.foreground, 0.08) : "transparent";
@@ -57,7 +58,7 @@ Rectangle {
     border.color: {
         if (root.showFocus) {
             if (root.variant === "tinted")
-                return Config.withAlpha(root.foreground, 0.6);
+                return Config.withAlpha(root.tint, 0.6);
             return Config.withAlpha(root.variant === "accent" ? root.foreground : Theme.buttonFocusOutline, Config.windowOpacity);
         }
         if (!root.bordered)
