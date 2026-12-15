@@ -2,6 +2,7 @@ name: Nix hash check
 
 on:
   push:
+    branches-ignore: ['ci/**']
   workflow_dispatch:
 
 jobs:
