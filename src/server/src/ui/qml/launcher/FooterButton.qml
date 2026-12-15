@@ -9,6 +9,9 @@ Item {
     required property var shortcutTokens
     property bool highlighted: false
     property bool backgrounded: false
+    property color labelColor: Theme.foreground
+    property color inactiveLabelColor: Theme.textMuted
+    property string fontFamily: Theme.fontFamily
 
     signal clicked
 
@@ -37,8 +40,8 @@ Item {
 
         Text {
             text: root.label
-            color: root.highlighted ? Theme.foreground : Theme.textMuted
-            font.family: Theme.fontFamily
+            color: root.highlighted ? root.labelColor : root.inactiveLabelColor
+            font.family: root.fontFamily
             font.pointSize: Theme.smallerFontSize
             anchors.verticalCenter: parent.verticalCenter
         }

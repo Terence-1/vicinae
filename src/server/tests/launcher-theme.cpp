@@ -1,3 +1,4 @@
+#include <QColor>
 #include <QFile>
 #include <QPointer>
 #include <QSaveFile>
@@ -74,6 +75,47 @@ private slots:
     LauncherThemeLoader loader(directory.path());
     loader.setEnabled(true);
     QVERIFY(!loader.theme());
+  }
+
+  void appliesStandaloneStyle() {
+    constexpr auto STYLED = R"(
+import QtQuick
+import Vicinae.Ui
+
+LauncherTheme {
+    apiVersion: 2
+    style: ({
+        palette: { background: "#21182c" },
+        typography: { family: "Inter", pointSize: 11.5 },
+        window: { borderWidth: 0 },
+        popup: { borderWidth: 2, borderColor: Qt.rgba(1, 0.5, 0, 1) }
+    })
+    background: Rectangle { color: "#221133" }
+}
+)";
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath(QStringLiteral("launcher.qml"));
+    QVERIFY(writeTheme(path, STYLED));
+    LauncherThemeLoader loader(directory.path());
+    loader.setEnabled(true);
+    const auto *theme = loader.theme();
+    QVERIFY(theme);
+    QVERIFY(!theme->layoutItem());
+    QVERIFY(theme->backgroundItem());
+    const auto styles = theme->styleValues();
+    const auto window = styles.value(QStringLiteral("window")).toMap();
+    const auto popup = styles.value(QStringLiteral("popup")).toMap();
+    QCOMPARE(window.value(QStringLiteral("borderWidth")).toInt(), 0);
+    QCOMPARE(popup.value(QStringLiteral("borderWidth")).toInt(), 2);
+    QCOMPARE(popup.value(QStringLiteral("borderColor")).value<QColor>(), QColor::fromRgbF(1, 0.5, 0));
+    const auto palette = styles.value(QStringLiteral("palette")).toMap();
+    QCOMPARE(palette.value(QStringLiteral("background")).value<QColor>(), QColor(QStringLiteral("#21182c")));
+
+    const QByteArray invalid = QByteArray(STYLED).replace("borderWidth: 2", "borderWidth: -3");
+    QVERIFY(writeTheme(path, invalid));
+    QTest::qWait(500);
+    QCOMPARE(loader.theme(), theme);
   }
 
   void reloadsWithoutLosingTheLastGoodTheme() {

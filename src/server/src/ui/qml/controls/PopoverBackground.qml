@@ -15,10 +15,14 @@ Item {
     property real backgroundOpacity: nativeWindow ? Config.popupOpacity : 1
     property real frostedOpacity: 0.85
     property Component surfaceComponent: null
+    property var appearanceOverrides: ({})
 
     readonly property bool nativeWindow: popup.popupType === T.Popup.Window
     readonly property bool csd: !nativeWindow || Platform.supports("clientSideDecorations")
-    readonly property real cornerRadius: csd ? Math.min(Config.borderRounding, 15) : 0
+    readonly property real surfaceRadius: appearanceOverrides.radius ?? Math.min(Config.borderRounding, 15)
+    readonly property real cornerRadius: csd ? surfaceRadius : 0
+    readonly property color surfaceColor: appearanceOverrides.background ?? "transparent"
+    readonly property int borderWidth: csd && !nativeSurface.active ? (appearanceOverrides.borderWidth ?? 1) : 0
     // no LauncherWindow-typed property: the type cycle never finishes loading on Qt 6.10
     readonly property Item backdrop: (bg.Window.window as LauncherWindow)?.popupBackdrop ?? null
     readonly property bool outsideLauncher: {
@@ -136,8 +140,8 @@ Item {
         visible: !nativeSurface.active
         anchors.fill: parent
         radius: bg.cornerRadius
-        color: Config.withAlpha(Theme.popoverBackground, bg.frosted ? bg.frostedOpacity : bg.outsideLauncher ? Config.popupOpacity : bg.backgroundOpacity)
-        border.color: Config.withAlpha(Theme.popoverBorder, bg.backgroundOpacity)
-        border.width: bg.csd ? 1 : 0
+        color: bg.surfaceColor.a > 0 ? bg.surfaceColor : Config.withAlpha(Theme.popoverBackground, bg.frosted ? bg.frostedOpacity : bg.outsideLauncher ? Config.popupOpacity : bg.backgroundOpacity)
+        border.color: bg.appearanceOverrides.borderColor ?? Config.withAlpha(Theme.popoverBorder, bg.backgroundOpacity)
+        border.width: bg.borderWidth
     }
 }

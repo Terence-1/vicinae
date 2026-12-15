@@ -9,6 +9,7 @@ Item {
     property real availableWidth: 0
     property bool showIcon: true
     property color textColor: Theme.textMuted
+    property string fontFamily: Theme.fontFamily
 
     signal clicked
 
@@ -38,7 +39,7 @@ Item {
             id: navIcon
             width: 20
             height: 20
-            source: root.clickable ? Img.icon(BuiltinIcon.Vicinae).withFillColor(Theme.textMuted) : Launcher.navigationIcon
+            source: root.clickable ? Img.icon(BuiltinIcon.Vicinae).withFillColor(root.textColor) : Launcher.navigationIcon
             visible: root.showIcon && (root.clickable || Launcher.navigationIcon.valid)
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -47,7 +48,7 @@ Item {
             id: navTitle
             text: Launcher.navigationTitle
             color: root.textColor
-            font.family: Theme.fontFamily
+            font.family: root.fontFamily
             font.pointSize: Theme.smallerFontSize
             elide: Text.ElideRight
             width: Math.max(0, root.availableWidth - (navIcon.visible ? navIcon.width + row.spacing : 0))

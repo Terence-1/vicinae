@@ -8,6 +8,7 @@ Item {
     id: root
 
     property PopupMaterialStyle popupStyle: null
+    property var appearanceOverrides: ({})
     required property ActionPanelModel model
     property var boundActions: root.model
     property ActionPanelController controller: Launcher.actionPanel
@@ -188,6 +189,7 @@ Item {
                     id: actionComponent
                     ActionItemDelegate {
                         popupStyle: root.popupStyle
+                        appearanceOverrides: root.appearanceOverrides
                         width: delegateLoader.width
                         title: delegateLoader.title
                         iconSource: delegateLoader.iconSource
@@ -228,7 +230,7 @@ Item {
                 spacing: 8
 
                 ViciImage {
-                    source: Img.icon(BuiltinIcon.MagnifyingGlass).withFillColor(Theme.foreground)
+                    source: Img.icon(BuiltinIcon.MagnifyingGlass).withFillColor(root.appearanceOverrides.foreground ?? Theme.foreground)
                     sourceSize.width: 14
                     sourceSize.height: 14
                     Layout.preferredWidth: 14
@@ -243,7 +245,7 @@ Item {
                     Layout.fillHeight: true
                     verticalAlignment: TextInput.AlignVCenter
                     font.pointSize: Theme.smallerFontSize
-                    color: Theme.foreground
+                    color: root.appearanceOverrides.foreground ?? Theme.foreground
                     selectionColor: Theme.textSelectionBg
                     selectedTextColor: Theme.textSelectionFg
                     clip: true

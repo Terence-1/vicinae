@@ -9,6 +9,7 @@ LauncherWindow {
     }
     searchBarComponent: SearchBarMacOS {
         commandView: root.commandView
+        appearance: root.appearance
     }
     statusBarComponent: LauncherStatusBarMacOS {}
     contentEffect: ScrollFadeMacOS {
@@ -32,8 +33,8 @@ LauncherWindow {
     MacOSWindow.blurEnabled: blurEnabled
     MacOSWindow.material: Config.windowMaterial === "liquid_glass" ? "liquidGlass" : "underWindowBackground"
     MacOSWindow.appearance: Theme.isDark ? "dark" : "light"
-    MacOSWindow.borderColor: Config.withAlpha(Theme.foreground, Theme.isDark ? 0.16 : 0.12)
-    MacOSWindow.borderWidth: Config.borderWidth
+    MacOSWindow.borderColor: appearance.windowStyle.borderColor ?? appearance.palette.border ?? Config.withAlpha(Theme.foreground, Theme.isDark ? 0.16 : 0.12)
+    MacOSWindow.borderWidth: appearance.windowBorderWidth
 
     MacOSPanel.enabled: true
     MacOSPanel.windowLevel: Launcher.filePicking ? MacOSPanel.Floating : MacOSPanel.Status

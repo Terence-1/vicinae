@@ -4,6 +4,9 @@ import QtQuick.Layouts
 import Vicinae
 
 Item {
+    id: root
+    required property LauncherAppearance appearance
+
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 16
@@ -19,6 +22,8 @@ Item {
                 clickable: Launcher.atRoot
                 availableWidth: parent.width
                 anchors.verticalCenter: parent.verticalCenter
+                textColor: root.appearance.footerStyle.foreground ?? root.appearance.muted
+                fontFamily: root.appearance.fontFamily
                 onClicked: Launcher.openFooterMenu()
             }
 
@@ -36,6 +41,9 @@ Item {
             label: Launcher.actionPanel.primaryActionTitle
             shortcutTokens: Launcher.actionPanel.primaryActionShortcutTokens
             highlighted: true
+            labelColor: root.appearance.footerForeground
+            inactiveLabelColor: root.appearance.footerStyle.foreground ?? root.appearance.muted
+            fontFamily: root.appearance.fontFamily
             onClicked: Launcher.actionPanel.executePrimaryAction()
         }
 
@@ -45,7 +53,7 @@ Item {
             Layout.preferredWidth: 1
             Layout.preferredHeight: 12
             opacity: primaryButton.hovered || actionsButton.hovered || actionsButton.backgrounded ? 0 : 0.35
-            color: Config.withAlpha(Theme.textMuted, Config.windowOpacity)
+            color: Config.withAlpha(root.appearance.muted, Config.windowOpacity)
 
             Behavior on opacity {
                 NumberAnimation {
@@ -63,6 +71,9 @@ Item {
             shortcutTokens: Keybinds.toggleActionPanelTokens
             highlighted: Launcher.actionPanel.open
             backgrounded: Launcher.actionPanel.open
+            labelColor: root.appearance.footerForeground
+            inactiveLabelColor: root.appearance.footerStyle.foreground ?? root.appearance.muted
+            fontFamily: root.appearance.fontFamily
             onClicked: Launcher.actionPanel.toggle(true)
         }
     }

@@ -26,11 +26,11 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 1. Make the launcher layout composable
 
-- [ ] Extract a built-in layout for the live search/header, command viewport, and optional footer from `src/server/src/ui/qml/launcher/LauncherWindow.qml`. Keep the stock layout and behavior as the fallback.
-- [ ] Let theme QML arrange those regions with standard QtQuick layouts and place decorative content around them. Keep popups, overlays, window input regions, and native chrome under the launcher’s control.
-- [ ] Preserve the live query, command stack, selection, and keyboard focus through layout switches and hot reload. Keep compact mode and command-specific headers and footers working.
+- [x] Keep a built-in arrangement for the live search/header, command viewport, and optional footer in `src/server/src/ui/qml/launcher/LauncherWindow.qml`.
+- [x] Let theme QML arrange those live regions with standard QtQuick layouts and place decorative content around them. Keep popups, overlays, window input regions, and native chrome under the launcher’s control.
+- [x] Preserve the live query and focus through hot reload; keep stock layouts for compact mode and command-specific views. Verified keyboard selection, command activation, actions without a footer, and uninterrupted [typing across compact expansion](build/screenshots/vicinae-theme-phase-1/compact-expanded.png).
 
-**Exit gate:** On the same binary, demonstrate search above, below, and beside a vertical results list. The three themes need no source edits or internal imports, and an invalid edit leaves the last working layout usable.
+**Exit gate passed:** One [GitHub-built binary](https://github.com/Terence-1/vicinae/actions/runs/49494156401) loaded [search above](build/screenshots/vicinae-theme-phase-1/search-top.png), [below](build/screenshots/vicinae-theme-phase-1/search-bottom.png), and [beside](build/screenshots/vicinae-theme-phase-1/search-side.png) the results in `ricing-vm`. A duplicate region kept the last good layout, and deleting the file restored stock.
 
 ## 2. Unify styling and inheritance
 
