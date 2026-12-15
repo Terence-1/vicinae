@@ -11,7 +11,7 @@ LauncherWindowBase {
     id: root
 
     property int cornerRadius: appearance.windowRadius
-    property bool blurEnabled: Config.blurEnabled
+    property bool blurEnabled: appearance.windowStyle.blur ?? Config.blurEnabled
     property bool shadowEnabled: shadowPadding > 0
     property color csdShadowColor: Config.withAlpha(Theme.csdShadowColor, Theme.csdShadowColor.a * Config.windowOpacity)
     property bool nativeChrome: false
@@ -50,8 +50,14 @@ LauncherWindowBase {
             searchBar.focusInput(false);
     }
 
-    readonly property int _w: Launcher.overrideWidth || Config.windowWidth
-    readonly property int _h: Launcher.overrideHeight || Config.windowHeight
+    readonly property Item themeLayout: Launcher.atRoot && !Launcher.hasOverlay ? Launcher.theme?.layoutItem ?? null : null
+    readonly property var themeGeometry: Launcher.atRoot && !Launcher.hasOverlay ? Launcher.theme?.styleValues.geometry ?? ({}) : ({})
+    readonly property bool hasThemeGeometry: Object.keys(themeGeometry).length > 0
+    readonly property real preferredWidth: (themeLayout?.implicitWidth ?? 0) > 0 ? themeLayout.implicitWidth + appearance.leftInset + appearance.rightInset : 0
+    readonly property real preferredHeight: (themeLayout?.implicitHeight ?? 0) > 0 ? themeLayout.implicitHeight + appearance.topInset + appearance.bottomInset : 0
+    readonly property int _w: Launcher.overrideWidth || Launcher.themeDimension(themeGeometry, true, Config.windowWidth, Launcher.themeWorkArea.width, preferredWidth)
+    readonly property int _h: Launcher.overrideHeight || Launcher.themeDimension(themeGeometry, false, Config.windowHeight, Launcher.themeWorkArea.height, preferredHeight)
+    readonly property size launcherContentSize: Qt.size(_w, _h)
     readonly property int _contentH: Launcher.compacted ? root.appearance.searchBarHeight + root.appearance.topInset + root.appearance.bottomInset : root._h
     readonly property int expandedHeight: root._h + 2 * shadowPadding
     property point frameOrigin: Qt.point(0, 0)
@@ -60,6 +66,9 @@ LauncherWindowBase {
     property bool sceneDragGuides: false
     property bool popupsCanLeave: false
     property int dragModifier: Qt.ControlModifier
+
+    onThemeGeometryChanged: if (visible)
+        Qt.callLater(Launcher.prepareShow)
 
     Binding {
         target: root.appearance
@@ -100,6 +109,15 @@ LauncherWindowBase {
         y: root.frameOrigin.y
         width: root.frameSize.width
         height: root.frameSize.height
+
+        NumberAnimation on opacity {
+            id: entrance
+            running: false
+            from: 0
+            to: 1
+            duration: root.appearance.windowStyle.showDuration ?? 0
+            easing.type: Easing.OutCubic
+        }
 
         Item {
             id: shadowMask
@@ -549,15 +567,19 @@ LauncherWindowBase {
         function onWindowVisiblityChanged(visible) {
             if (visible) {
                 root.aboutToShow();
-                if (root.autoPlaceOnShow && !Launcher.restoreWindowPosition())
-                    Launcher.positionOnCursorScreen();
+                if (root.autoPlaceOnShow)
+                    Launcher.prepareShow();
                 root.visible = true;
                 root.raise();
                 root.requestActivate();
                 searchBar.focusInput();
+                if (entrance.duration > 0)
+                    entrance.restart();
                 root.shown();
             } else {
                 root.visible = false;
+                entrance.stop();
+                frame.opacity = 1;
             }
         }
     }
@@ -585,14 +607,17 @@ LauncherWindowBase {
     }
 
     onWidthChanged: {
-        if (Launcher.canPositionWindow && root.autoPlaceOnShow)
+        if (Launcher.canPositionWindow && root.autoPlaceOnShow && !root.hasThemeGeometry)
             root.x = Screen.virtualX + (Screen.width - root.width) / 2;
     }
     // platforms that shrink the window when compacted must keep the search bar in place
     onExpandedHeightChanged: {
-        if (Launcher.canPositionWindow && root.autoPlaceOnShow)
+        if (Launcher.canPositionWindow && root.autoPlaceOnShow && !root.hasThemeGeometry)
             root.y = Screen.virtualY + (Screen.height - root.expandedHeight) / 3;
     }
+
+    onLauncherContentSizeChanged: if (visible && hasThemeGeometry)
+        Qt.callLater(Launcher.prepareShow)
 
     Component.onCompleted: {
         if (Launcher.canPositionWindow && root.autoPlaceOnShow) {

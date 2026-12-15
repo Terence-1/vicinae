@@ -9,6 +9,8 @@
 #include <QTest>
 
 #include "launcher-theme-loader.hpp"
+#include "launcher-theme-geometry.hpp"
+#include "launcher-theme-style.hpp"
 #include "launcher-theme.hpp"
 #include "launcher-visual-slot.hpp"
 #include "ui/views/launcher-flow-model.hpp"
@@ -40,6 +42,33 @@ class LauncherThemeTest : public QObject {
   Q_OBJECT
 
 private slots:
+  void resolvesThemeGeometryAgainstWorkArea() {
+    const QVariantMap geometry{{QStringLiteral("width"), QStringLiteral("70%")},
+                               {QStringLiteral("height"), QStringLiteral("content")},
+                               {QStringLiteral("maxWidth"), 700},
+                               {QStringLiteral("minHeight"), 48},
+                               {QStringLiteral("anchor"), QStringLiteral("bottom-right")},
+                               {QStringLiteral("offsetX"), -12},
+                               {QStringLiteral("offsetY"), -8}};
+    const auto validated = validateLauncherStyle({{QStringLiteral("geometry"), geometry}});
+    QVERIFY(validated);
+    const auto options = validated->value(QStringLiteral("geometry")).toMap();
+    QCOMPARE(launcherThemeGeometry::dimension(options, true, 770, 1200, 0), 700);
+    QCOMPARE(launcherThemeGeometry::dimension(options, true, 770, 800, 0), 560);
+    QCOMPARE(launcherThemeGeometry::dimension(options, false, 480, 720, 39), 48);
+    QCOMPARE(launcherThemeGeometry::dimension(options, false, 480, 720, 80), 80);
+    QCOMPARE(launcherThemeGeometry::dimension(options, false, 480, 720, 0), 480);
+    QCOMPARE(launcherThemeGeometry::position(options, QRect(100, 50, 1200, 720), QSize(700, 48), {}),
+             QPoint(588, 714));
+
+    auto invalid = geometry;
+    invalid.insert(QStringLiteral("minWidth"), 900);
+    QVERIFY(!validateLauncherStyle({{QStringLiteral("geometry"), invalid}}));
+    invalid = geometry;
+    invalid.insert(QStringLiteral("width"), QStringLiteral("110%"));
+    QVERIFY(!validateLauncherStyle({{QStringLiteral("geometry"), invalid}}));
+  }
+
   void mapsFlowRowsAndTraversesGrid() {
     constexpr int SELECTABLE_ROLE = Qt::UserRole + 1;
     QStandardItemModel source(7, 1);

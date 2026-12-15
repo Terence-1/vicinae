@@ -50,8 +50,10 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 4. Add result flows
 
-- [ ] Implement horizontal results with layout-aware navigation and scrolling. Combine a horizontal viewport with a side-by-side launcher layout to demonstrate a single-row dmenu theme.
-- [ ] Define keyboard traversal, sections, scrolling, and pagination for multiple columns before adding grids. Support configurable columns, cell dimensions, icon-only cells, and visible-result counts.
+- [x] Implement horizontal results with layout-aware navigation and scrolling. Combine the viewport with a side-by-side layout for a single-row dmenu launcher.
+- [x] Add multi-column grids with configurable columns, cell dimensions, icon-only cells, and scrolling. Horizontal results support a configurable visible count. Both flows traverse the existing result model without inserting section headers as cells.
+
+**Verified:** [Linux build, lint, and tests](https://github.com/Terence-1/vicinae/actions/runs/49500069557) passed. The VM showed a [single-row dmenu layout](build/screenshots/vicinae-theme-phase-4/dmenu.png) that [scrolls as selection advances](build/screenshots/vicinae-theme-phase-4/dmenu-scrolled.png), and a [multi-column grid](build/screenshots/vicinae-theme-phase-4/grid-arrows.png) with layout-aware arrow navigation.
 
 ## 5. Add desktop geometry and motion controls
 

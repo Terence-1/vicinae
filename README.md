@@ -167,7 +167,17 @@ In horizontal mode, Left/Right (or Up/Down) move one result. In a grid, Left/Rig
 
 Use `visibleCount` or `cellWidth` to set the width of horizontal results; in grids, `columns` sets the number of columns and `cellWidth` can instead guide the automatic column count. `cellHeight`, `spacing`, and `iconsOnly` control cells in both layouts. A custom `resultContent` takes precedence over the built-in icon-only renderer.
 
-For a dmenu-style window, use a `RowLayout` with `Search` and `Results` regions, select horizontal results, omit `Footer`, and set a short launcher height in `launcher_window.size`.
+For a dmenu-style window, use a `RowLayout` with `Search` and `Results` regions, select horizontal results, omit `Footer`, and set a short launcher height in `style.geometry.height`.
+
+#### Size and position the launcher
+
+`style.geometry.width` and `height` accept logical pixels, percentages such as `"80%"` of the monitor's work area, or `"content"`. Content sizing uses the layout root's `implicitWidth` or `implicitHeight` plus the window insets. If the layout has no positive implicit size on that axis, Vicinae uses `launcher_window.size`. Use `minWidth`, `maxWidth`, `minHeight`, and `maxHeight` for bounds. A command's explicit size override takes precedence.
+
+For example, `geometry: { width: "80%", height: "content", maxWidth: 1100, anchor: "top", offsetY: 12 }` puts a bounded launcher 12 logical pixels below the work area's top edge. Anchor values are `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, and `bottom-right`. `offsetX` and `offsetY` are signed offsets from the anchor. Without an explicit anchor, offsets are relative to the platform's default position. Specifying placement overrides the position saved by dragging. `monitor` can be `"pointer"`, `"primary"`, or a Qt screen name; unknown names fall back to the default output.
+
+On Linux with layer shell, the compositor chooses the output; anchors and offsets place the launcher within that output. Regular Wayland windows cannot choose their own output or absolute position. On Windows and macOS, Vicinae uses the native window and its available screen geometry.
+
+`style.window.opacity` controls the background color's alpha without fading text. `blur` overrides the blur setting where native blur is available. `shadow: false` disables Vicinae's layer-shell shadow where supported; window-manager shadows are platform controlled. `showDuration` sets the optional entrance fade in milliseconds (0–500, default 0). It leaves input, focus, and native material handling with Vicinae.
 
 ## Sponsors
 

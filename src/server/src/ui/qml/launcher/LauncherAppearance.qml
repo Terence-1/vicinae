@@ -16,7 +16,8 @@ QtObject {
     readonly property var popupStyle: styleValues.popup ?? ({})
 
     property color defaultWindowBackground: Config.withAlpha(Theme.background, Config.windowOpacity)
-    readonly property color windowBackground: windowStyle.background ?? palette.background ?? defaultWindowBackground
+    readonly property color windowBaseColor: windowStyle.background ?? palette.background ?? defaultWindowBackground
+    readonly property color windowBackground: windowStyle.opacity === undefined ? windowBaseColor : Config.withAlpha(windowBaseColor, windowStyle.opacity)
     readonly property color windowBorderColor: windowStyle.borderColor ?? palette.border ?? Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
     readonly property int windowBorderWidth: windowStyle.borderWidth ?? Config.borderWidth
     readonly property int windowRadius: windowStyle.radius ?? Config.borderRounding
@@ -77,7 +78,7 @@ QtObject {
     property color gridSelectionFill: gridFill
     property color gridHoverFill: gridFill
     property Component gridContentEffect: null
-    readonly property color delegateBackdrop: hasBackground ? "transparent" : windowStyle.background ?? palette.background ?? defaultDelegateBackdrop
+    readonly property color delegateBackdrop: hasBackground ? "transparent" : windowStyle.opacity !== undefined ? windowBackground : windowStyle.background ?? palette.background ?? defaultDelegateBackdrop
     property color defaultDelegateBackdrop: defaultWindowBackground
     readonly property color selectionFill: resultsStyle.selection ?? palette.selection ?? defaultSelectionFill
     readonly property color hoverFill: resultsStyle.hover ?? palette.hover ?? defaultHoverFill

@@ -11,6 +11,7 @@ qt_add_qml_module(vicinae-ui
 target_sources(vicinae-ui PRIVATE
 	launcher-theme-loader.hpp launcher-theme-loader.cpp
 	launcher-theme-style.hpp launcher-theme-style.cpp
+	launcher-theme-geometry.hpp launcher-theme-geometry.cpp
 )
 target_include_directories(vicinae-ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(vicinae-ui PUBLIC Qt6::Quick)

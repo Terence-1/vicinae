@@ -23,7 +23,7 @@ LauncherWindow {
         return rects;
     }
 
-    shadowPadding: WindowMaterial.supportsRegionalBlur ? Config.shadowSize : 0
+    shadowPadding: WindowMaterial.supportsRegionalBlur && root.appearance.windowStyle.shadow !== false ? Config.shadowSize : 0
     autoPlaceOnShow: false
     sceneDragGuides: true
     popupsCanLeave: true
