@@ -8,7 +8,7 @@
 #include "launcher-theme-style.hpp"
 
 namespace {
-enum class Kind { Color, Text, Number, Pixels, Flag, ResultFlow };
+enum class Kind { Color, Text, Number, Pixels, Flag, ResultFlow, Dimension, Anchor };
 
 struct Field {
   const char *name;
@@ -42,6 +42,23 @@ constexpr auto WINDOW = std::to_array<Field>({
     {"paddingTop", Kind::Pixels, 0, 64},
     {"paddingRight", Kind::Pixels, 0, 64},
     {"paddingBottom", Kind::Pixels, 0, 64},
+    {"opacity", Kind::Number, 0, 1},
+    {"blur", Kind::Flag},
+    {"shadow", Kind::Flag},
+    {"showDuration", Kind::Pixels, 0, 500},
+});
+
+constexpr auto GEOMETRY = std::to_array<Field>({
+    {"width", Kind::Dimension, 32, 8192},
+    {"height", Kind::Dimension, 32, 8192},
+    {"minWidth", Kind::Pixels, 32, 8192},
+    {"maxWidth", Kind::Pixels, 32, 8192},
+    {"minHeight", Kind::Pixels, 32, 8192},
+    {"maxHeight", Kind::Pixels, 32, 8192},
+    {"anchor", Kind::Anchor},
+    {"monitor", Kind::Text},
+    {"offsetX", Kind::Pixels, -8192, 8192},
+    {"offsetY", Kind::Pixels, -8192, 8192},
 });
 
 constexpr auto SEARCH = std::to_array<Field>({
@@ -105,6 +122,7 @@ constexpr auto GROUPS = std::to_array<Group>({
     {"palette", PALETTE},
     {"typography", TYPOGRAPHY},
     {"window", WINDOW},
+    {"geometry", GEOMETRY},
     {"search", SEARCH},
     {"results", RESULTS},
     {"footer", FOOTER},
@@ -124,6 +142,28 @@ QVariant checkedValue(const Field &field, const QVariant &value) {
   }
   if (field.kind == Kind::Text) {
     return value.typeId() == QMetaType::QString && !value.toString().trimmed().isEmpty() ? value : QVariant();
+  }
+  if (field.kind == Kind::Anchor) {
+    constexpr auto anchors = std::to_array<QStringView>({
+        u"top-left",
+        u"top",
+        u"top-right",
+        u"left",
+        u"center",
+        u"right",
+        u"bottom-left",
+        u"bottom",
+        u"bottom-right",
+    });
+    return std::ranges::find(anchors, value.toString()) != anchors.end() ? value : QVariant();
+  }
+  if (field.kind == Kind::Dimension && value.typeId() == QMetaType::QString) {
+    const auto dimension = value.toString();
+    if (dimension == u"content") return value;
+    if (!dimension.endsWith(u'%')) return {};
+    bool valid = false;
+    const auto percent = QStringView(dimension).chopped(1).toDouble(&valid);
+    return valid && percent >= 1 && percent <= 100 ? value : QVariant();
   }
   if (value.typeId() != QMetaType::Int && value.typeId() != QMetaType::Double &&
       value.typeId() != QMetaType::Float)
@@ -158,6 +198,13 @@ std::expected<QVariantMap, QString> validateLauncherStyle(const QVariantMap &sty
       validated.insert(field.key(), value);
     }
     result.insert(group.key(), validated);
+  }
+  const auto geometry = result.value(QStringLiteral("geometry")).toMap();
+  for (const auto &[min, max] : {std::pair{QStringLiteral("minWidth"), QStringLiteral("maxWidth")},
+                                 std::pair{QStringLiteral("minHeight"), QStringLiteral("maxHeight")}}) {
+    if (geometry.contains(min) && geometry.contains(max) &&
+        geometry.value(min).toInt() > geometry.value(max).toInt())
+      return std::unexpected(QStringLiteral("style.geometry.%1 exceeds %2").arg(min, max));
   }
   return result;
 }

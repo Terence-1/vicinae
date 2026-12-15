@@ -57,8 +57,10 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 5. Add desktop geometry and motion controls
 
-- [ ] Compare against Rofi for fixed/content-driven sizing, percentage and bounded dimensions, monitor placement, anchoring, and offsets. Reuse current settings where possible and document platform limits.
-- [ ] Expose supported shadow, blur, transparency, and motion controls while preserving native window behavior.
+- [x] Add fixed, percentage, and content-driven dimensions with optional bounds, monitor selection where supported, anchors, and offsets. Defaults come from existing settings, and the README documents platform limits.
+- [x] Expose background opacity, native blur, layer-shell shadow, and entrance fade controls.
+
+**Verified:** [Linux build, lint, and tests](https://github.com/Terence-1/vicinae/actions/runs/49502042496) passed. The VM showed a [bounded content-sized top bar](build/screenshots/vicinae-theme-phase-5/top-content-sized.png), [live placement and translucency changes](build/screenshots/vicinae-theme-phase-5/bottom-right-translucent.png), and the same top-bar dimensions on [regular Wayland](build/screenshots/vicinae-theme-phase-5/regular-wayland.png).
 
 ## 6. Ship theme authoring and management
 

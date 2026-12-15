@@ -62,6 +62,8 @@
 #include <memory>
 #include <glaze/glaze.hpp>
 
+#include "ui/customization/launcher-theme-geometry.hpp"
+
 struct SavedWindowPosition {
   std::string screen;
   int x = 0;
@@ -538,6 +540,12 @@ void LauncherWindow::loadRoot() {
         LauncherWindowPlatform::uncloakAfterNextFrame(m_window);
       }
     });
+    connect(
+        m_window, &QWindow::screenChanged, this,
+        [this] {
+          if (m_window && m_window->isVisible()) prepareShow();
+        },
+        Qt::QueuedConnection);
     m_window->installEventFilter(this);
   }
 }
@@ -838,15 +846,47 @@ bool LauncherWindow::canPositionWindow() const {
   return Environment::supportsArbitraryWindowPlacement() || isLayerShellActive();
 }
 
+QVariantMap LauncherWindow::themeGeometry() const {
+  if (!atRoot() || hasOverlay()) return {};
+  const auto *currentTheme = theme();
+  return currentTheme ? currentTheme->styleValues().value(QStringLiteral("geometry")).toMap() : QVariantMap();
+}
+
+QScreen *LauncherWindow::placementScreen(const QVariantMap &geometry) const {
+  if (m_placement && !isLayerShellActive()) {
+    const auto monitor = geometry.value(QStringLiteral("monitor")).toString();
+    if (monitor == u"primary") return QGuiApplication::primaryScreen();
+    if (!monitor.isEmpty() && monitor != u"pointer") {
+      const auto screens = QGuiApplication::screens();
+      if (const auto it = std::ranges::find(screens, monitor, &QScreen::name); it != screens.end())
+        return *it;
+    }
+  }
+  auto *screen = m_placement ? m_placement->pointerScreen() : m_window->screen();
+  return screen ? screen : QGuiApplication::primaryScreen();
+}
+
+int LauncherWindow::themeDimension(const QVariantMap &geometry, bool horizontal, int fallback, int available,
+                                   qreal implicitSize) {
+  return launcherThemeGeometry::dimension(geometry, horizontal, fallback, available, implicitSize);
+}
+
 void LauncherWindow::positionOnCursorScreen() {
   if (!m_placement) return;
-  auto *screen = m_placement->pointerScreen();
-  if (!screen) screen = QGuiApplication::primaryScreen();
+  const auto geometry = themeGeometry();
+  auto *screen = placementScreen(geometry);
   if (!screen) return;
 
-  const int refHeight =
-      m_overrideHeight ? m_overrideHeight : m_ctx.services->config()->value().launcherWindow.size.height;
-  m_placement->setPosition(m_placement->defaultPosition(screen, refHeight));
+  const int refHeight = m_window->property("_h").toInt();
+  const auto defaultPosition = m_placement->defaultPosition(screen, refHeight);
+  const auto area = m_placement->availableRect(screen);
+  if (!launcherThemeGeometry::hasPlacement(geometry) || area.isEmpty()) {
+    m_placement->setPosition(defaultPosition);
+    return;
+  }
+  const QSize size(m_placement->size().width(),
+                   isLayerShellActive() ? refHeight : m_window->property("expandedHeight").toInt());
+  m_placement->setPosition(launcherThemeGeometry::position(geometry, area, size, defaultPosition));
 }
 
 bool LauncherWindow::restoreWindowPosition() {
@@ -871,7 +911,15 @@ bool LauncherWindow::restoreWindowPosition() {
 }
 
 void LauncherWindow::applyShowPlacement() {
-  if (!restoreWindowPosition()) positionOnCursorScreen();
+  const auto geometry = themeGeometry();
+  if (const auto *screen = placementScreen(geometry)) {
+    const auto area = screen->availableGeometry().size();
+    if (area != m_themeWorkArea) {
+      m_themeWorkArea = area;
+      emit themeWorkAreaChanged();
+    }
+  }
+  if (launcherThemeGeometry::hasPlacement(geometry) || !restoreWindowPosition()) positionOnCursorScreen();
 }
 
 void LauncherWindow::prepareShow() {

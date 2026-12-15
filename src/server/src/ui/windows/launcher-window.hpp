@@ -88,6 +88,7 @@ private:
   Q_PROPERTY(int dragActiveAnchor READ dragActiveAnchor NOTIFY dragActiveAnchorChanged)
   Q_PROPERTY(bool filePicking READ filePicking NOTIFY filePickingChanged)
   Q_PROPERTY(LauncherTheme *theme READ theme NOTIFY themeChanged)
+  Q_PROPERTY(QSize themeWorkArea READ themeWorkArea NOTIFY themeWorkAreaChanged)
 
 public:
   explicit LauncherWindow(ApplicationContext &ctx, QObject *parent = nullptr);
@@ -132,7 +133,10 @@ public:
   bool canPositionWindow() const;
   bool commandHeld() const { return m_commandHeld; }
   LauncherTheme *theme() const;
+  QSize themeWorkArea() const { return m_themeWorkArea; }
 
+  Q_INVOKABLE static int themeDimension(const QVariantMap &geometry, bool horizontal, int fallback,
+                                        int available, qreal implicitSize);
   Q_INVOKABLE void expand();
   Q_INVOKABLE static bool foregroundLent();
   Q_INVOKABLE void forwardSearchText(const QString &text);
@@ -193,6 +197,7 @@ signals:
   void filePickingChanged();
   void rootSearchChanged();
   void themeChanged();
+  void themeWorkAreaChanged();
 
 private:
   bool eventFilter(QObject *obj, QEvent *event) override;
@@ -209,6 +214,8 @@ private:
   void tryCompaction();
   void applyWindowConfig();
   void applyShowPlacement();
+  QVariantMap themeGeometry() const;
+  QScreen *placementScreen(const QVariantMap &geometry) const;
   void saveWindowPosition();
   void computeDragAnchors(QScreen *screen);
   void updateActiveDragAnchor(QPoint windowPos);
@@ -229,6 +236,7 @@ private:
   QQmlApplicationEngine m_engine;
   QQuickWindow *m_window = nullptr;
   std::unique_ptr<LauncherPlacement> m_placement;
+  QSize m_themeWorkArea;
   QString m_defaultWindowTitle;
   QString m_pendingWindowTitle;
   bool m_compacted = false;
