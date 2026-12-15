@@ -8,7 +8,7 @@
 #include "launcher-theme-style.hpp"
 
 namespace {
-enum class Kind { Color, Text, Number, Pixels, Flag };
+enum class Kind { Color, Text, Number, Pixels, Flag, ResultFlow };
 
 struct Field {
   const char *name;
@@ -73,6 +73,12 @@ constexpr auto RESULTS = std::to_array<Field>({
     {"sectionHeight", Kind::Pixels, 12, 80},
     {"sectionsVisible", Kind::Flag},
     {"scrollbarVisible", Kind::Flag},
+    {"flow", Kind::ResultFlow},
+    {"columns", Kind::Pixels, 1, 24},
+    {"cellWidth", Kind::Pixels, 24, 600},
+    {"cellHeight", Kind::Pixels, 24, 512},
+    {"visibleCount", Kind::Pixels, 1, 30},
+    {"iconsOnly", Kind::Flag},
 });
 
 constexpr auto FOOTER = std::to_array<Field>({
@@ -107,6 +113,10 @@ constexpr auto GROUPS = std::to_array<Group>({
 
 QVariant checkedValue(const Field &field, const QVariant &value) {
   if (field.kind == Kind::Flag) return value.typeId() == QMetaType::Bool ? value : QVariant();
+  if (field.kind == Kind::ResultFlow) {
+    const auto flow = value.toString();
+    return flow == u"vertical" || flow == u"horizontal" || flow == u"grid" ? QVariant(flow) : QVariant();
+  }
   if (field.kind == Kind::Color) {
     const auto color =
         value.typeId() == QMetaType::QColor ? value.value<QColor>() : QColor::fromString(value.toString());

@@ -42,9 +42,11 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 3. Complete result presentation
 
-- [ ] Expose full standard-row visuals: icon position/size/visibility, title, subtitle, badges, and accessories. Keep the built-in interaction and accessibility wrapper.
-- [ ] Add section-header, empty-state, and loading-state components with read-only presentation data. Allow section headings to be hidden without breaking navigation or scroll positioning.
-- [ ] Add result spacing and scrollbar controls. Start with `src/server/src/ui/qml/views/GenericListView.qml` and reuse its existing view hooks where they fit.
+- [x] Expose full standard-row visuals: icon position/size/visibility, title, subtitle, badges, and accessories. Keep the built-in interaction and accessibility wrapper.
+- [x] Add section-header, empty-state, and loading-state components with read-only presentation data. Section headings can be hidden without removing them from the navigation model.
+- [x] Add result spacing and scrollbar visibility to the standard list.
+
+**Verified:** [Linux build, lint, and tests](https://github.com/Terence-1/vicinae/actions/runs/49497554338) passed, including transfer of shortcut tokens between QML engines. The VM showed [right-aligned native icons and custom headings](build/screenshots/vicinae-theme-phase-3/result-row-and-heading.png), [keyboard selection](build/screenshots/vicinae-theme-phase-3/keyboard-selection.png), and a [custom empty state](build/screenshots/vicinae-theme-phase-3/custom-empty.png).
 
 ## 4. Add result flows
 

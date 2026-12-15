@@ -21,6 +21,7 @@ SelectableDelegate {
     required property bool itemIsActive
     property var itemAccessory: []
     property string itemAccessoryColor: ""
+    property bool iconOnly: false
 
     readonly property color titleColor: selected ? appearance.selectedText : hovered ? appearance.hoveredText : appearance.resultForeground
     readonly property color subtitleColor: selected ? appearance.selectedSecondaryText : hovered ? appearance.hoveredSecondaryText : appearance.resultMuted
@@ -64,7 +65,7 @@ SelectableDelegate {
     }
 
     Item {
-        parent: customResult.iconSlot ?? stockIcon
+        parent: customResult.iconSlot ?? (root.iconOnly && !customResult.loaded ? centeredIcon : stockIcon)
         anchors.fill: parent
         visible: root.itemIconSource !== "" && (!customResult.loaded || customResult.iconSlot !== null)
 
@@ -86,12 +87,19 @@ SelectableDelegate {
         }
     }
 
+    Item {
+        id: centeredIcon
+        anchors.centerIn: parent
+        width: Math.min(36, root.height, root.width)
+        height: width
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: root.appearance.rowLeftPadding
         anchors.rightMargin: root.appearance.rowRightPadding
         spacing: 10
-        visible: !customResult.loaded
+        visible: !customResult.loaded && !root.iconOnly
 
         Item {
             id: stockIcon

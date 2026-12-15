@@ -159,6 +159,16 @@ The `sectionContent`, `emptyContent`, and `loadingContent` slots also take a `La
 
 In `style.results`, set `spacing` between rows, `sectionHeight` for section headings, or `sectionsVisible: false` to hide them. `scrollbarVisible: false` hides the scrollbar without disabling scrolling.
 
+#### Arrange results in a row or grid
+
+Set `style.results.flow` to `"horizontal"` for a single scrolling row, `"grid"` for a multi-column grid, or `"vertical"` for the default list. Horizontal and grid flows apply to root search and show selectable results without inserting section heading cells. Action shortcuts and selection still refer to the original results.
+
+In horizontal mode, Left/Right (or Up/Down) move one result. In a grid, Left/Right stay on the current row and Up/Down move between rows. The section shortcuts still jump to the next result group.
+
+Use `visibleCount` or `cellWidth` to set the width of horizontal results; in grids, `columns` sets the number of columns and `cellWidth` can instead guide the automatic column count. `cellHeight`, `spacing`, and `iconsOnly` control cells in both layouts. A custom `resultContent` takes precedence over the built-in icon-only renderer.
+
+For a dmenu-style window, use a `RowLayout` with `Search` and `Results` regions, select horizontal results, omit `Footer`, and set a short launcher height in `launcher_window.size`.
+
 ## Sponsors
 
 ### Gold sponsors

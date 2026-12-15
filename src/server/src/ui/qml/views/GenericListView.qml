@@ -42,6 +42,7 @@ Item {
     //  - onItemActivated → activateSelected
     // Consumers only need to set listModel; no Connections block required.
     property bool autoWireModel: false
+    property bool preserveSelectionOnAttach: false
 
     // When false, onModelReset preserves the current selection index
     // instead of jumping to the first item. Useful for data refreshes
@@ -154,11 +155,17 @@ Item {
         listView.currentIndex = root.listModel.nextSelectableIndex(-1, 1);
     }
 
-    onListModelChanged: {
-        if (root.autoWireModel && root.listModel && listView.count > 0) {
+    function selectOnAttach() {
+        if (root.preserveSelectionOnAttach && root.listModel.selectedIndex >= 0)
+            listView.currentIndex = root.listModel.selectedIndex;
+        else
             root.selectFirst();
-            root.listModel.setSelectedIndex(listView.currentIndex);
-        }
+        root.listModel.setSelectedIndex(listView.currentIndex);
+    }
+
+    onListModelChanged: {
+        if (root.autoWireModel && root.listModel && listView.count > 0)
+            root.selectOnAttach();
     }
 
     Connections {
@@ -247,10 +254,8 @@ Item {
 
                 onCurrentIndexChanged: root.itemSelected(currentIndex)
                 onCountChanged: {
-                    if (root.autoWireModel && root.listModel && currentIndex < 0 && count > 0) {
-                        root.selectFirst();
-                        root.listModel.setSelectedIndex(currentIndex);
-                    }
+                    if (root.autoWireModel && root.listModel && currentIndex < 0 && count > 0)
+                        root.selectOnAttach();
                 }
 
                 ScrollBar.vertical: ViciScrollBar {
