@@ -1,0 +1,120 @@
+#include <QFile>
+#include <QPointer>
+#include <QSaveFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include "launcher-theme-loader.hpp"
+#include "launcher-theme.hpp"
+
+namespace {
+constexpr auto THEME = R"(
+import QtQuick
+import QtQuick.Layouts
+import Vicinae.Ui
+
+LauncherTheme {
+    apiVersion: 2
+    layout: ColumnLayout {
+        LauncherRegion { role: LauncherRegion.Search }
+        Item {
+            LauncherRegion { role: LauncherRegion.Results }
+        }
+    }
+}
+)";
+
+bool writeTheme(const QString &path, const QByteArray &source) {
+  QSaveFile file(path);
+  return file.open(QIODevice::WriteOnly) && file.write(source) == source.size() && file.commit();
+}
+} // namespace
+
+class LauncherThemeTest : public QObject {
+  Q_OBJECT
+
+private slots:
+  void exposesRegions() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath(QStringLiteral("launcher.qml"));
+    QVERIFY(writeTheme(path, THEME));
+
+    LauncherThemeLoader loader(directory.path());
+    QVERIFY(!loader.theme());
+    loader.setEnabled(true);
+    const auto *theme = loader.theme();
+    QVERIFY(theme);
+    QVERIFY(theme->layoutItem());
+    QVERIFY(theme->searchRegion());
+    QVERIFY(theme->resultsRegion());
+    QVERIFY(!theme->footerRegion());
+  }
+
+  void rejectsInvalidThemes_data() {
+    QTest::addColumn<QByteArray>("source");
+    QTest::newRow("wrong version") << QByteArray(THEME).replace("apiVersion: 2", "apiVersion: 1");
+    QTest::newRow("wrong root") << QByteArray("import QtQuick; Item {}");
+    QTest::newRow("wrong layout type") << QByteArray(
+        "import QtQuick; import Vicinae.Ui; LauncherTheme { apiVersion: 2; layout: QtObject {} }");
+    QTest::newRow("missing search") << QByteArray(THEME).replace("role: LauncherRegion.Search",
+                                                                 "role: LauncherRegion.Footer");
+    QTest::newRow("duplicate search")
+        << QByteArray(THEME).replace("role: LauncherRegion.Results", "role: LauncherRegion.Search");
+    QTest::newRow("unknown role") << QByteArray(THEME).replace("role: LauncherRegion.Search",
+                                                               "role: LauncherRegion.Unassigned");
+  }
+
+  void rejectsInvalidThemes() {
+    QFETCH(QByteArray, source);
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    QVERIFY(writeTheme(directory.filePath(QStringLiteral("launcher.qml")), source));
+    LauncherThemeLoader loader(directory.path());
+    loader.setEnabled(true);
+    QVERIFY(!loader.theme());
+  }
+
+  void reloadsWithoutLosingTheLastGoodTheme() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath(QStringLiteral("launcher.qml"));
+    LauncherThemeLoader loader(directory.path());
+    QSignalSpy changed(&loader, &LauncherThemeLoader::changed);
+    loader.setEnabled(true);
+    QVERIFY(!loader.theme());
+
+    QVERIFY(writeTheme(path, THEME));
+    QTRY_COMPARE(changed.size(), 1);
+    QPointer first = loader.theme();
+    QVERIFY(first);
+
+    const auto invalid =
+        QByteArray(THEME).replace("role: LauncherRegion.Results", "role: LauncherRegion.Search");
+    QVERIFY(writeTheme(path, invalid));
+    QTest::qWait(500);
+    QCOMPARE(changed.size(), 1);
+    QCOMPARE(loader.theme(), first);
+
+    const auto withFooter = QByteArray(THEME).replace(
+        "layout: ColumnLayout {", "layout: ColumnLayout { LauncherRegion { role: LauncherRegion.Footer }");
+    QVERIFY(writeTheme(path, withFooter));
+    QTRY_COMPARE(changed.size(), 2);
+    QVERIFY(loader.theme());
+    QVERIFY(loader.theme()->footerRegion());
+    QTRY_VERIFY(first.isNull());
+
+    QVERIFY(QFile::remove(path));
+    QTRY_COMPARE(changed.size(), 3);
+    QVERIFY(!loader.theme());
+    QVERIFY(writeTheme(path, THEME));
+    QTRY_COMPARE(changed.size(), 4);
+    loader.setEnabled(false);
+    QCOMPARE(changed.size(), 5);
+    QVERIFY(!loader.theme());
+  }
+};
+
+QTEST_MAIN(LauncherThemeTest)
+#include "launcher-theme.moc"

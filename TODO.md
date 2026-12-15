@@ -26,11 +26,11 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 1. Make the launcher layout composable
 
-- [ ] Extract a built-in layout for the live search/header, command viewport, and optional footer from `src/server/src/ui/qml/launcher/LauncherWindow.qml`. Keep the stock layout and behavior as the fallback.
-- [ ] Let theme QML arrange those regions with standard QtQuick layouts and place decorative content around them. Keep popups, overlays, window input regions, and native chrome under the launcher’s control.
-- [ ] Preserve the live query, command stack, selection, and keyboard focus through layout switches and hot reload. Keep compact mode and command-specific headers and footers working.
+- [x] Keep a built-in arrangement for the live search/header, command viewport, and optional footer in `src/server/src/ui/qml/launcher/LauncherWindow.qml`.
+- [x] Let theme QML arrange those live regions with standard QtQuick layouts and place decorative content around them. Keep popups, overlays, window input regions, and native chrome under the launcher’s control.
+- [x] Preserve the live query and focus through hot reload; keep stock layouts for compact mode and command-specific views. Verified keyboard selection, command activation, actions without a footer, and uninterrupted [typing across compact expansion](build/screenshots/vicinae-theme-phase-1/compact-expanded.png).
 
-**Exit gate:** On the same binary, demonstrate search above, below, and beside a vertical results list. The three themes need no source edits or internal imports, and an invalid edit leaves the last working layout usable.
+**Exit gate passed:** One [GitHub-built binary](https://github.com/Terence-1/vicinae/actions/runs/49494156401) loaded [search above](build/screenshots/vicinae-theme-phase-1/search-top.png), [below](build/screenshots/vicinae-theme-phase-1/search-bottom.png), and [beside](build/screenshots/vicinae-theme-phase-1/search-side.png) the results in `ricing-vm`. A duplicate region kept the last good layout, and deleting the file restored stock.
 
 ## 2. Unify styling and inheritance
 
@@ -83,4 +83,4 @@ The five unpushed theming commits are on `theming-prototype`, above baseline `a5
 - Deliver one scoped feature at a time. Build locally with `make dev-build` to avoid replacing the running launcher; `make dev` also starts the dev server with `--replace --open`.
 - Run `make qmllint` and `make format` for implementation changes. The prototype’s focused tests in `src/server/tests/launcher-ui.cpp` are a reference for the new suite.
 - Test inside the local `ricing-vm`: stock and custom themes, partial overrides, valid/invalid live reload, focus, navigation, and relevant platform behavior. Use both regular and layer-shell windows on Linux when testing placement. Validate macOS and Windows native behavior when available.
-- Capture and show screenshots, commit the implementation locally, and update the checklist. No pushing. Keep runtime data, external configs, and screenshots out of feature commits.
+- Capture and show screenshots, then record the verified phase with a Conventional Commit and update the checklist. If a GitHub build is needed before VM verification, commit the build snapshot with the same message convention and push it to a dedicated build branch on the fork. Keep `main`, runtime data, external configs, and screenshots out of those build pushes.

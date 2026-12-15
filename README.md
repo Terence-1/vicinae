@@ -45,6 +45,37 @@ When you need more, Vicinae can be extended in several ways:
 
 Everything you need to know to get started with Vicinae is at [vicinae.com](https://vicinae.com). If you have any question, please feel free to come ask it on [discord](https://discord.gg/rP4ecD42p7)!
 
+### Custom launcher layouts
+
+Set `launcher_window.custom_ui` to `true` in `settings.json`, then save a trusted QML layout in `ui/launcher.qml` in your Vicinae configuration directory (normally `~/.config/vicinae` on Linux). QML themes execute code in Vicinae’s process.
+
+This example puts search below the results and omits the footer:
+
+```qml
+import QtQuick
+import QtQuick.Layouts
+import Vicinae.Ui
+
+LauncherTheme {
+    apiVersion: 2
+    layout: ColumnLayout {
+        LauncherRegion {
+            role: LauncherRegion.Results
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+        }
+        LauncherRegion {
+            role: LauncherRegion.Search
+            Layout.fillWidth: true
+        }
+    }
+}
+```
+
+Every layout needs one `Search` region and one `Results` region. Add at most one `Footer` region to show the launcher footer. These regions arrange the existing controls, so typing, result navigation, and shortcuts still work. Compact mode and command views use the built-in layout.
+
+QML edits reload automatically. Vicinae keeps the last working layout if an edit is invalid. Remove `launcher.qml`, disable `launcher_window.custom_ui`, or start with `VICINAE_DISABLE_CUSTOM_UI=1` to restore the built-in layout.
+
 ## Sponsors
 
 ### Gold sponsors

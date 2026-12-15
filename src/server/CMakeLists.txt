@@ -5,6 +5,9 @@ set(TARGET vicinae-server)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Network Svg Concurrent Quick Qml GuiPrivate QuickDialogs2 QuickControls2 ShaderTools LinguistTools Multimedia)
 
+add_subdirectory(src/ui/customization)
+list(APPEND LIBS vicinae-ui vicinae-uiplugin)
+
 if (USE_SYSTEM_KF6)
 	find_package(KF6SyntaxHighlighting REQUIRED)
 endif()
@@ -1763,7 +1766,7 @@ qt_add_qml_module(${TARGET}
 	RESOURCE_PREFIX /qt/qml
 	QML_FILES ${VICINAE_QML_FILES}
 	SOURCES ${VICINAE_QML_SOURCES}
-	DEPENDENCIES QtQuick Vicinae.Editor
+	DEPENDENCIES QtQuick Vicinae.Editor Vicinae.Ui
 	NO_PLUGIN
 )
 
@@ -1941,6 +1944,8 @@ endif()
 
 if(BUILD_TESTS)
 	find_package(Qt6 REQUIRED COMPONENTS Test)
+	qt_add_executable(vicinae-launcher-theme-tests tests/launcher-theme.cpp)
+	target_link_libraries(vicinae-launcher-theme-tests PRIVATE vicinae-ui vicinae-uiplugin Qt6::Test)
 	qt_add_executable(vicinae-notes-tests
 		tests/notes-invariants.cpp
 		src/services/notes/notes-preferences.hpp

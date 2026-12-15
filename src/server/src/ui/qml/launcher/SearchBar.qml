@@ -10,11 +10,12 @@ Item {
     property real textSize: Theme.regularFontSize * 1.2
     property bool flatAccessories: false
 
-    function focusInput() {
+    function focusInput(selectText = true) {
         if (!Launcher.searchInteractive || !Launcher.searchVisible)
             return;
         searchInput.forceActiveFocus();
-        searchInput.selectAll();
+        if (selectText)
+            searchInput.selectAll();
     }
 
     RowLayout {

@@ -113,6 +113,8 @@
 	},
 
 	"launcher_window": {
+		// Load executable QML from ui/launcher.qml in the Vicinae configuration directory.
+		"custom_ui": false,
 		// Control the opacity of the main window.
 		// Opacity for other surfaces are controlled by the active theme.
 		// [0;1]
