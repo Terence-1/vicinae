@@ -452,8 +452,8 @@ LauncherWindowBase {
                 Rectangle {
                     id: dim
                     anchors.fill: parent
-                    radius: Config.borderRounding
-                    color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.5)
+                    radius: root.cornerRadius
+                    color: Config.withAlpha(root.appearance.windowStyle.background ?? root.appearance.palette.background ?? Theme.background, 0.5)
                     opacity: Launcher.alertModel.visible ? 1 : 0
 
                     Behavior on opacity {
@@ -467,6 +467,7 @@ LauncherWindowBase {
 
             AlertDialog {
                 id: alertDialog
+                appearanceOverrides: root.appearance.popupOverrides
             }
 
             MouseArea {

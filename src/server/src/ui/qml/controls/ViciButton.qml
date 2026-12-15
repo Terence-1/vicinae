@@ -11,6 +11,9 @@ Rectangle {
     property string variant: "ghost"
     property bool bordered: false
     property color foreground: root.variant === "accent" ? Theme.accentForeground : Theme.foreground
+    property color secondaryTint: Theme.foreground
+    property string fontFamily: Theme.fontFamily
+    property real fontSize: Theme.regularFontSize
     property real iconSize: 16
     property real horizontalPadding: 12
     property bool showFocus: activeFocus
@@ -39,7 +42,7 @@ Rectangle {
         case "primary":
             return root._raised ? Theme.buttonPrimaryHoverBg : Theme.buttonPrimaryBg;
         case "secondary":
-            return Config.withAlpha(Theme.foreground, root._raised ? 0.12 : 0.07);
+            return Config.withAlpha(root.secondaryTint, root._raised ? 0.12 : 0.07);
         case "accent":
             return root._raised ? Qt.lighter(Theme.accent, 1.08) : Theme.accent;
         case "tinted":
@@ -90,8 +93,8 @@ Rectangle {
             visible: root._hasText
             text: root.text
             color: root.foreground
-            font.family: Theme.fontFamily
-            font.pointSize: Theme.regularFontSize
+            font.family: root.fontFamily
+            font.pointSize: root.fontSize
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             anchors.verticalCenter: parent.verticalCenter

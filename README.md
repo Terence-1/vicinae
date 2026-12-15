@@ -111,7 +111,7 @@ LauncherTheme {
 }
 ```
 
-Component overrides take precedence over the shared palette and typography. The action panel and footer menu inherit the launcher’s surface and result highlights unless `popup` overrides them. Native popup materials and system-drawn frames retain their platform styling. The optional `background` item fills the launcher behind its content; it can show a gradient or an `Image` and does not receive pointer input.
+Component overrides take precedence over the shared palette and typography. The action panel, footer menu, and confirmation dialogs inherit the launcher’s surface and outline unless `popup` overrides them. The action panel and footer menu also inherit result highlights. Confirmation buttons retain their warning color. Native popup materials and system-drawn frames retain their platform styling. The optional `background` item fills the launcher behind its content; it can show a gradient or an `Image` and does not receive pointer input.
 
 | Style group | Properties |
 | --- | --- |

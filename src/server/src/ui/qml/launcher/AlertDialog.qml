@@ -16,8 +16,17 @@ ViciPopover {
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
+    readonly property string textFamily: appearanceOverrides.fontFamily ?? Theme.fontFamily
+    readonly property real textSize: appearanceOverrides.fontSize ?? Theme.regularFontSize
+    readonly property real buttonHeight: Math.max(32, Math.ceil(buttonMetrics.height) + 8)
     property bool _confirmed: false
     property Item _focusedButton: null
+
+    FontMetrics {
+        id: buttonMetrics
+        font.family: root.textFamily
+        font.pointSize: root.textSize
+    }
 
     onAboutToShow: {
         _confirmed = false;
@@ -54,8 +63,9 @@ ViciPopover {
         Text {
             Layout.fillWidth: true
             text: Launcher.alertModel.title
-            color: Theme.foreground
-            font.pointSize: Theme.regularFontSize + 2
+            color: root.appearanceOverrides.foreground ?? Theme.foreground
+            font.family: root.textFamily
+            font.pointSize: root.textSize + 2
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -64,8 +74,9 @@ ViciPopover {
         Text {
             Layout.fillWidth: true
             text: Launcher.alertModel.message
-            color: Theme.textMuted
-            font.pointSize: Theme.regularFontSize
+            color: root.appearanceOverrides.muted ?? Theme.textMuted
+            font.family: root.textFamily
+            font.pointSize: root.textSize
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             visible: text !== ""
@@ -78,10 +89,13 @@ ViciPopover {
             ViciButton {
                 id: cancelBtn
                 Layout.fillWidth: true
-                implicitHeight: 32
+                implicitHeight: root.buttonHeight
                 variant: "secondary"
                 text: Launcher.alertModel.cancelText
-                foreground: Launcher.alertModel.cancelColor
+                foreground: root.appearanceOverrides.foreground ?? Launcher.alertModel.cancelColor
+                secondaryTint: root.appearanceOverrides.foreground ?? Theme.foreground
+                fontFamily: root.textFamily
+                fontSize: root.textSize
                 focus: true
                 activeFocusOnTab: true
                 showFocus: root._focusedButton === cancelBtn
@@ -101,10 +115,12 @@ ViciPopover {
             ViciButton {
                 id: confirmBtn
                 Layout.fillWidth: true
-                implicitHeight: 32
+                implicitHeight: root.buttonHeight
                 variant: "tinted"
                 text: Launcher.alertModel.confirmText
                 foreground: Launcher.alertModel.confirmColor
+                fontFamily: root.textFamily
+                fontSize: root.textSize
                 activeFocusOnTab: true
                 showFocus: root._focusedButton === confirmBtn
                 onActiveFocusChanged: if (activeFocus)
