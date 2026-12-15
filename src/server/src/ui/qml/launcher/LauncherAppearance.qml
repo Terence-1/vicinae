@@ -4,6 +4,7 @@ import Vicinae
 
 QtObject {
     property var styleValues: ({})
+    property var visuals: ({})
     property bool hasBackground: false
     property bool active: true
     readonly property var palette: styleValues.palette ?? ({})
@@ -54,7 +55,8 @@ QtObject {
     property int defaultRowLeftPadding: 12
     property int defaultRowRightPadding: 12
     property int rowTextSpacing: 6
-    property int sectionHeaderHeight: 30
+    property int defaultSectionHeaderHeight: 30
+    readonly property int sectionHeaderHeight: resultsStyle.sectionsVisible === false ? 0 : (resultsStyle.sectionHeight ?? defaultSectionHeaderHeight)
     readonly property color resultForeground: resultsStyle.foreground ?? foreground
     readonly property color resultMuted: resultsStyle.muted ?? muted
     readonly property string resultFontFamily: resultsStyle.fontFamily ?? fontFamily

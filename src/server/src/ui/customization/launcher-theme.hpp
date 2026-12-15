@@ -30,12 +30,17 @@ class LauncherTheme : public QObject {
   Q_PROPERTY(QQmlComponent *layout MEMBER m_layout)
   Q_PROPERTY(QQmlComponent *background MEMBER m_background)
   Q_PROPERTY(QVariantMap style MEMBER m_style)
+  Q_PROPERTY(QQmlComponent *resultContent MEMBER m_resultContent)
+  Q_PROPERTY(QQmlComponent *sectionContent MEMBER m_sectionContent)
+  Q_PROPERTY(QQmlComponent *emptyContent MEMBER m_emptyContent)
+  Q_PROPERTY(QQmlComponent *loadingContent MEMBER m_loadingContent)
   Q_PROPERTY(QQuickItem *layoutItem READ layoutItem CONSTANT)
   Q_PROPERTY(QQuickItem *backgroundItem READ backgroundItem CONSTANT)
   Q_PROPERTY(QQuickItem *searchRegion READ searchRegion CONSTANT)
   Q_PROPERTY(QQuickItem *resultsRegion READ resultsRegion CONSTANT)
   Q_PROPERTY(QQuickItem *footerRegion READ footerRegion CONSTANT)
   Q_PROPERTY(QVariantMap styleValues READ styleValues CONSTANT)
+  Q_PROPERTY(QVariantMap visuals READ visuals CONSTANT)
 
 public:
   static constexpr int API_VERSION = 2;
@@ -47,13 +52,19 @@ public:
   QQuickItem *resultsRegion() const { return m_results; }
   QQuickItem *footerRegion() const { return m_footer; }
   QVariantMap styleValues() const { return m_styleValues; }
+  QVariantMap visuals() const { return m_visuals; }
 
 private:
   std::expected<void, QString> collectRegions(QQuickItem &item);
+  std::expected<void, QString> prepareVisuals();
 
   int m_apiVersion = 0;
   QPointer<QQmlComponent> m_layout;
   QPointer<QQmlComponent> m_background;
+  QPointer<QQmlComponent> m_resultContent;
+  QPointer<QQmlComponent> m_sectionContent;
+  QPointer<QQmlComponent> m_emptyContent;
+  QPointer<QQmlComponent> m_loadingContent;
   QPointer<QQuickItem> m_layoutItem;
   QPointer<QQuickItem> m_backgroundItem;
   QPointer<QQuickItem> m_search;
@@ -61,4 +72,5 @@ private:
   QPointer<QQuickItem> m_footer;
   QVariantMap m_style;
   QVariantMap m_styleValues;
+  QVariantMap m_visuals;
 };

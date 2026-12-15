@@ -1,7 +1,10 @@
+#include <QColor>
+#include <array>
 #include <utility>
 
 #include "launcher-theme.hpp"
 #include "launcher-theme-style.hpp"
+#include "launcher-visual.hpp"
 
 namespace {
 std::expected<QQuickItem *, QString> createItem(QQmlComponent &component, QObject &owner, QStringView name) {
@@ -37,6 +40,7 @@ std::expected<void, QString> LauncherTheme::prepare() {
   auto style = validateLauncherStyle(m_style);
   if (!style) return std::unexpected(style.error());
   m_styleValues = std::move(*style);
+  if (auto visuals = prepareVisuals(); !visuals) return visuals;
   if (m_background) {
     auto background = createItem(*m_background, *this, u"background");
     if (!background) return std::unexpected(background.error());
@@ -56,6 +60,40 @@ std::expected<void, QString> LauncherTheme::prepare() {
       m_styleValues.value(QStringLiteral("footer")).toMap().value(QStringLiteral("height"));
   if (searchHeight.isValid()) m_search->setImplicitHeight(searchHeight.toInt());
   if (footerHeight.isValid() && m_footer) m_footer->setImplicitHeight(footerHeight.toInt());
+  return {};
+}
+
+std::expected<void, QString> LauncherTheme::prepareVisuals() {
+  QVariantMap sample{
+      {QStringLiteral("title"), QStringLiteral("Vicinae")},
+      {QStringLiteral("description"), QString{}},
+      {QStringLiteral("subtitle"), QString{}},
+      {QStringLiteral("alias"), QString{}},
+      {QStringLiteral("shortcutTokens"), QVariantList{}},
+      {QStringLiteral("accessories"), QVariantList{}},
+      {QStringLiteral("hasIcon"), false},
+      {QStringLiteral("selected"), false},
+      {QStringLiteral("hovered"), false},
+      {QStringLiteral("active"), false},
+      {QStringLiteral("foreground"), QColor(Qt::white)},
+      {QStringLiteral("muted"), QColor(Qt::lightGray)},
+      {QStringLiteral("fontFamily"), QString{}},
+      {QStringLiteral("fontSize"), 11.0},
+  };
+  const auto entries = std::to_array<std::pair<QStringView, QQmlComponent *>>({
+      {u"resultContent", m_resultContent},
+      {u"sectionContent", m_sectionContent},
+      {u"emptyContent", m_emptyContent},
+      {u"loadingContent", m_loadingContent},
+  });
+  for (const auto &[name, component] : entries) {
+    if (!component) continue;
+    QQuickItem parent;
+    parent.setSize(QSizeF(500, 40));
+    if (!LauncherVisual::create(*component, parent, sample))
+      return std::unexpected(QStringLiteral("%1 must create a LauncherVisual").arg(name));
+    m_visuals.insert(name.toString(), QVariant::fromValue(component));
+  }
   return {};
 }
 

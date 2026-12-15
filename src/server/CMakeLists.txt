@@ -1691,6 +1691,8 @@ foreach(qml_file IN LISTS VICINAE_QML_FILES)
 endforeach()
 
 set(VICINAE_QML_SOURCES
+	src/ui/customization/launcher-visual-slot.hpp
+	src/ui/customization/launcher-visual-slot.cpp
 	src/ui/windows/notes-window-controller.hpp
 	src/ui/quick/attachment-model.hpp
 	src/ui/quick/attachment-content.hpp
@@ -1944,7 +1946,11 @@ endif()
 
 if(BUILD_TESTS)
 	find_package(Qt6 REQUIRED COMPONENTS Test)
-	qt_add_executable(vicinae-launcher-theme-tests tests/launcher-theme.cpp)
+	qt_add_executable(vicinae-launcher-theme-tests
+		tests/launcher-theme.cpp
+		src/ui/customization/launcher-visual-slot.hpp
+		src/ui/customization/launcher-visual-slot.cpp
+	)
 	target_link_libraries(vicinae-launcher-theme-tests PRIVATE vicinae-ui vicinae-uiplugin Qt6::Test)
 	qt_add_executable(vicinae-notes-tests
 		tests/notes-invariants.cpp

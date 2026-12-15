@@ -5,7 +5,7 @@ qt_add_qml_module(vicinae-ui
 	CLASS_NAME VicinaeUiPlugin
 	RESOURCE_PREFIX /qt/qml
 	OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Vicinae/Ui
-	SOURCES launcher-theme.hpp launcher-theme.cpp
+	SOURCES launcher-theme.hpp launcher-theme.cpp launcher-visual.hpp launcher-visual.cpp
 	DEPENDENCIES QtQuick
 )
 target_sources(vicinae-ui PRIVATE

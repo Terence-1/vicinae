@@ -33,6 +33,8 @@ Item {
     readonly property bool _showDetail: root.detailComponent !== null && root.detailVisible
     readonly property bool _empty: listView.count === 0
     readonly property bool _awaitingData: root.listModel && root.listModel.awaitingData === true
+    readonly property LauncherAppearance launcherAppearance: (root.Window.window as LauncherWindow)?.appearance ?? null
+    readonly property bool _showEmpty: root._empty && !root.suppressEmpty && !root._awaitingData
 
     // When true, GenericListView auto-wires common model signals:
     //  - onModelReset → selectFirst + setSelectedIndex
@@ -221,6 +223,7 @@ Item {
                 id: listView
                 anchors.fill: parent
                 clip: true
+                spacing: root.launcherAppearance?.resultsStyle.spacing ?? 0
                 reuseItems: true
                 cacheBuffer: 200
                 interactive: false
@@ -251,7 +254,7 @@ Item {
                 }
 
                 ScrollBar.vertical: ViciScrollBar {
-                    policy: viewport.scrollable ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                    policy: root.launcherAppearance?.resultsStyle.scrollbarVisible !== false && viewport.scrollable ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
                 }
             }
 
@@ -281,9 +284,46 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: root._empty && !root.suppressEmpty && !root._awaitingData
+        active: root._showEmpty && !customEmpty.loaded
         visible: active
         sourceComponent: root.emptyViewComponent ? root.emptyViewComponent : defaultEmptyView
+    }
+
+    LauncherVisualSlot {
+        id: customEmpty
+        anchors.fill: parent
+        visible: loaded
+        enabled: false
+        Accessible.role: Accessible.StaticText
+        Accessible.name: root.emptyTitle
+        Accessible.description: root.emptyDescription
+        component: root._showEmpty && !root.emptyViewComponent ? (root.launcherAppearance?.visuals.emptyContent ?? null) : null
+        presentation: ({
+                title: root.emptyTitle,
+                description: root.emptyDescription,
+                foreground: root.launcherAppearance?.foreground ?? Theme.foreground,
+                muted: root.launcherAppearance?.muted ?? Theme.textMuted,
+                fontFamily: root.launcherAppearance?.fontFamily ?? Theme.fontFamily,
+                fontSize: root.launcherAppearance?.fontSize ?? Theme.regularFontSize
+            })
+    }
+
+    LauncherVisualSlot {
+        id: customLoading
+        anchors.fill: parent
+        visible: loaded
+        enabled: false
+        readonly property string title: qsTr("Loading…")
+        Accessible.role: Accessible.StaticText
+        Accessible.name: title
+        component: root.launcherAppearance && root._empty && (root._awaitingData || (root.suppressEmpty && Launcher.isLoading)) ? (root.launcherAppearance.visuals.loadingContent ?? null) : null
+        presentation: ({
+                title: customLoading.title,
+                foreground: root.launcherAppearance?.foreground ?? Theme.foreground,
+                muted: root.launcherAppearance?.muted ?? Theme.textMuted,
+                fontFamily: root.launcherAppearance?.fontFamily ?? Theme.fontFamily,
+                fontSize: root.launcherAppearance?.fontSize ?? Theme.regularFontSize
+            })
     }
 
     Component {
