@@ -45,7 +45,7 @@ LauncherWindowBase {
 
     function restoreThemeFocus() {
         if (root.active && Launcher.atRoot && !Launcher.hasOverlay && !Launcher.alertModel.visible && !Launcher.actionPanel.open && !Launcher.footerPanel.open)
-            searchBar.focusInput();
+            searchBar.focusInput(false);
     }
 
     readonly property int _w: Launcher.overrideWidth || Config.windowWidth
@@ -259,9 +259,9 @@ LauncherWindowBase {
                     restoreMode: Binding.RestoreBindingOrValue
                 }
 
-                function focusInput() {
+                function focusInput(selectText = true) {
                     if (Launcher.searchVisible)
-                        (item as SearchBar)?.focusInput();
+                        (item as SearchBar)?.focusInput(selectText);
                     else
                         (commandStack.currentItem as LauncherPage)?.restoreFocus();
                 }
