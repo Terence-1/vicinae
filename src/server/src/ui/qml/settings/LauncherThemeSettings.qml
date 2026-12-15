@@ -26,15 +26,19 @@ SettingsGroup {
         description: root.model.current.description ?? ""
         visible: preview.status === Image.Ready
 
-        Image {
-            id: preview
+        Item {
             width: parent.width
             implicitHeight: 104
-            source: root.model.current.preview ?? ""
-            sourceSize.width: 400
-            fillMode: Image.PreserveAspectFit
-            asynchronous: true
-            Accessible.ignored: true
+
+            Image {
+                id: preview
+                anchors.fill: parent
+                source: root.model.current.preview ?? ""
+                sourceSize.width: 400
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                Accessible.ignored: true
+            }
         }
     }
 
