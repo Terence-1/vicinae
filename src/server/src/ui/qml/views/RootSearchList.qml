@@ -7,24 +7,26 @@ Item {
     required property SectionListModel cmdModel
     readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? fallbackAppearance
     readonly property string flow: appearance.resultsStyle.flow ?? "vertical"
+    readonly property GenericListView vertical: view.item as GenericListView
+    readonly property LauncherFlowView alternate: view.item as LauncherFlowView
 
     function moveUp() {
-        return view.item?.moveUp() ?? false;
+        return root.vertical?.moveUp() ?? root.alternate?.moveUp() ?? false;
     }
     function moveDown() {
-        return view.item?.moveDown() ?? false;
+        return root.vertical?.moveDown() ?? root.alternate?.moveDown() ?? false;
     }
     function moveLeft() {
-        return root.flow !== "vertical" && (view.item as LauncherFlowView)?.moveLeft();
+        return root.alternate?.moveLeft() ?? false;
     }
     function moveRight() {
-        return root.flow !== "vertical" && (view.item as LauncherFlowView)?.moveRight();
+        return root.alternate?.moveRight() ?? false;
     }
     function moveSectionUp() {
-        return root.flow === "vertical" ? (view.item as GenericListView)?.moveSectionUp() : (view.item as LauncherFlowView)?.moveSection(-1);
+        return root.vertical?.moveSectionUp() ?? root.alternate?.moveSection(-1) ?? false;
     }
     function moveSectionDown() {
-        return root.flow === "vertical" ? (view.item as GenericListView)?.moveSectionDown() : (view.item as LauncherFlowView)?.moveSection(1);
+        return root.vertical?.moveSectionDown() ?? root.alternate?.moveSection(1) ?? false;
     }
 
     LauncherAppearance {
