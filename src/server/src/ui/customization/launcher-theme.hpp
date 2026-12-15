@@ -34,6 +34,10 @@ class LauncherTheme : public QObject {
   Q_PROPERTY(QQmlComponent *sectionContent MEMBER m_sectionContent)
   Q_PROPERTY(QQmlComponent *emptyContent MEMBER m_emptyContent)
   Q_PROPERTY(QQmlComponent *loadingContent MEMBER m_loadingContent)
+  Q_PROPERTY(QQmlComponent *gridOverlay MEMBER m_gridOverlay)
+  Q_PROPERTY(QQmlComponent *formLabel MEMBER m_formLabel)
+  Q_PROPERTY(QQmlComponent *detailBackground MEMBER m_detailBackground)
+  Q_PROPERTY(QQmlComponent *previewBackground MEMBER m_previewBackground)
   Q_PROPERTY(QQuickItem *layoutItem READ layoutItem CONSTANT)
   Q_PROPERTY(QQuickItem *backgroundItem READ backgroundItem CONSTANT)
   Q_PROPERTY(QQuickItem *searchRegion READ searchRegion CONSTANT)
@@ -65,6 +69,10 @@ private:
   QPointer<QQmlComponent> m_sectionContent;
   QPointer<QQmlComponent> m_emptyContent;
   QPointer<QQmlComponent> m_loadingContent;
+  QPointer<QQmlComponent> m_gridOverlay;
+  QPointer<QQmlComponent> m_formLabel;
+  QPointer<QQmlComponent> m_detailBackground;
+  QPointer<QQmlComponent> m_previewBackground;
   QPointer<QQuickItem> m_layoutItem;
   QPointer<QQuickItem> m_backgroundItem;
   QPointer<QQuickItem> m_search;

@@ -1442,6 +1442,7 @@ set(VICINAE_QML_FILES
 	src/ui/qml/launcher/LauncherWindowBase.qml
 	src/ui/qml/launcher/DragGuides.qml
 	src/ui/qml/launcher/LauncherAppearance.qml
+	src/ui/qml/launcher/LauncherViewDecoration.qml
 	src/ui/qml/launcher/LauncherStatusBar.qml
 	src/ui/qml/controls/PopupMaterial.qml
 	src/ui/qml/controls/PopupItemBackground.qml
@@ -1545,6 +1546,7 @@ set(VICINAE_QML_FILES
 	src/ui/qml/launcher/SaveFileFallback.qml
 	src/ui/qml/form/FormView.qml
 	src/ui/qml/form/FormField.qml
+	src/ui/qml/form/FormFieldLabel.qml
 	src/ui/qml/form/FormInputStyle.qml
 	src/ui/qml/form/FormInputBackground.qml
 	src/ui/qml/form/FormInputFrame.qml

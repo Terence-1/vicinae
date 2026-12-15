@@ -5,7 +5,7 @@ import Vicinae
 
 FocusScope {
     id: root
-    implicitHeight: 36
+    implicitHeight: Math.max(36, editor.implicitHeight + 12)
     Layout.fillWidth: true
     activeFocusOnTab: !readOnly
 

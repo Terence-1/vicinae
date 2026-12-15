@@ -13,7 +13,10 @@ import Vicinae
 Item {
     id: root
     property var model: []
-    implicitHeight: column.implicitHeight + 20  // 2 * margins
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
+    readonly property int padding: appearance?.detailStyle.padding ?? 10
+    readonly property real pointSize: appearance?.typography.pointSize ?? Theme.smallerFontSize
+    implicitHeight: column.implicitHeight + 2 * padding
 
     ScrollViewport {
         id: viewport
@@ -23,7 +26,7 @@ Item {
         Flickable {
             id: metadataFlickable
             anchors.fill: parent
-            contentHeight: column.implicitHeight + 20
+            contentHeight: root.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
@@ -33,10 +36,10 @@ Item {
 
             ColumnLayout {
                 id: column
-                x: 10
-                y: 10
-                width: parent.width - 20
-                spacing: 10
+                x: root.padding
+                y: root.padding
+                width: Math.max(0, parent.width - 2 * root.padding)
+                spacing: root.appearance?.detailStyle.spacing ?? 10
 
                 Repeater {
                     model: root.model
@@ -77,8 +80,8 @@ Item {
 
             Text {
                 text: row.host.entry.label || ""
-                color: Theme.textMuted
-                font.pointSize: Theme.smallerFontSize
+                color: root.appearance?.detailMuted ?? Theme.textMuted
+                font.pointSize: root.pointSize
             }
 
             Item {
@@ -94,8 +97,8 @@ Item {
 
             Text {
                 text: row.host.entry.value || ""
-                color: row.host.entry.valueColor || Theme.foreground
-                font.pointSize: Theme.smallerFontSize
+                color: row.host.entry.valueColor || root.appearance?.detailForeground || Theme.foreground
+                font.pointSize: root.pointSize
                 elide: Text.ElideMiddle
                 Layout.maximumWidth: root.width * 0.65
             }
@@ -111,8 +114,8 @@ Item {
 
             Text {
                 text: row.host.entry.label || ""
-                color: Theme.textMuted
-                font.pointSize: Theme.smallerFontSize
+                color: root.appearance?.detailMuted ?? Theme.textMuted
+                font.pointSize: root.pointSize
             }
 
             Item {
@@ -122,7 +125,7 @@ Item {
             Text {
                 text: row.host.entry.value || ""
                 color: Theme.linkColor
-                font.pointSize: Theme.smallerFontSize
+                font.pointSize: root.pointSize
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 Layout.maximumWidth: root.width * 0.65
@@ -145,8 +148,8 @@ Item {
 
             Text {
                 text: row.host.entry.label || ""
-                color: Theme.textMuted
-                font.pointSize: Theme.smallerFontSize
+                color: root.appearance?.detailMuted ?? Theme.textMuted
+                font.pointSize: root.pointSize
                 Layout.alignment: Qt.AlignTop
             }
 
@@ -192,8 +195,8 @@ Item {
 
                             Text {
                                 text: tag.modelData.text || ""
-                                color: tag.modelData.color || Theme.foreground
-                                font.pointSize: Theme.smallerFontSize
+                                color: tag.modelData.color || root.appearance?.detailForeground || Theme.foreground
+                                font.pointSize: root.pointSize
                             }
                         }
                     }
@@ -211,8 +214,8 @@ Item {
 
             Text {
                 text: row.host.entry.label || ""
-                color: Theme.textMuted
-                font.pointSize: Theme.smallerFontSize
+                color: root.appearance?.detailMuted ?? Theme.textMuted
+                font.pointSize: root.pointSize
             }
 
             Item {
@@ -256,8 +259,8 @@ Item {
                 Text {
                     visible: iconsRow.overflow > 0
                     text: "+" + iconsRow.overflow
-                    color: Theme.textMuted
-                    font.pointSize: Theme.smallerFontSize
+                    color: root.appearance?.detailMuted ?? Theme.textMuted
+                    font.pointSize: root.pointSize
                     verticalAlignment: Text.AlignVCenter
                     height: 16
                 }

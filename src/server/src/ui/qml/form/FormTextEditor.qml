@@ -17,6 +17,7 @@ Item {
     property bool submitOnReturn: false
     property string accessibleLabel: ""
     property DocumentHighlighter highlighter: null
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
 
     // [{iconSource, title, value, template?, cursorOffset?}]
     property var completions: []
@@ -89,15 +90,20 @@ Item {
             Accessible.readOnly: root.readOnly
             width: root.multiline ? flickable.width : Math.max(contentWidth, flickable.width)
             height: root.multiline ? Math.max(contentHeight, flickable.height) : contentHeight
-            font.pointSize: Theme.regularFontSize
-            color: Theme.foreground
-            selectionColor: Theme.textSelectionBg
-            selectedTextColor: Theme.textSelectionFg
+            font.pointSize: root.appearance?.fontSize ?? Theme.regularFontSize
+            color: root.appearance?.formForeground ?? Theme.foreground
+            selectionColor: root.appearance?.palette.selection ?? Theme.textSelectionBg
+            selectedTextColor: root.appearance?.palette.selectedText ?? Theme.textSelectionFg
             wrapMode: root.multiline ? TextEdit.Wrap : TextEdit.NoWrap
             selectByMouse: true
             cursorDelegate: ViciTextCursor {}
             readOnly: root.readOnly
             activeFocusOnTab: false
+
+            Binding on font.family {
+                value: root.appearance?.typography.family ?? ""
+                when: root.appearance?.typography.family !== undefined
+            }
 
             Item {
                 id: cursorAnchor
@@ -111,7 +117,7 @@ Item {
                 anchors.top: parent.top
                 width: parent.width
                 text: root.placeholder
-                color: Theme.textPlaceholder
+                color: root.appearance?.formStyle.muted ?? root.appearance?.palette.muted ?? Theme.textPlaceholder
                 font: edit.font
                 wrapMode: root.multiline ? Text.Wrap : Text.NoWrap
                 elide: root.multiline ? Text.ElideNone : Text.ElideRight

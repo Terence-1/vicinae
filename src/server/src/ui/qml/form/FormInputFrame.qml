@@ -8,7 +8,8 @@ Item {
     property bool hasError: false
     property bool focused: false
     property bool dimmed: false
-    property real radius: 8
+    readonly property LauncherAppearance appearance: (root.Window.window as LauncherWindow)?.appearance ?? null
+    property real radius: appearance?.formStyle.radius ?? 8
     property alias opaque: background.opaque
 
     FormInputBackground {
@@ -23,7 +24,7 @@ Item {
         anchors.fill: parent
         radius: root.radius
         color: "transparent"
-        border.color: root.hasError ? FormInputStyle.errorBorder : root.focused ? FormInputStyle.focusBorder : FormInputStyle.border
+        border.color: root.hasError ? FormInputStyle.errorBorder : root.focused ? (root.appearance?.formStyle.focusBorder ?? FormInputStyle.focusBorder) : (root.appearance?.formStyle.border ?? root.appearance?.palette.border ?? FormInputStyle.border)
         border.width: 1
         opacity: root.dimmed ? 0.5 : 1.0
     }

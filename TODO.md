@@ -71,7 +71,9 @@ Give themes Rofi-level control over launcher **layout and appearance** through t
 
 ## 7. Extend beyond launcher parity
 
-- [ ] Apply the same presentation contract to extension-specific views, existing emoji and clipboard grids, forms, detail panels, and previews after the launcher reference themes work.
+- [x] Extend the shared palette, styles, and visual slots to extension lists and grids, the emoji grid, Clipboard History’s list and preview, forms, and detail panels. Keep the native controls and selection behavior.
+
+**Verified:** [Linux build, lint, and tests](https://github.com/Terence-1/vicinae/actions/runs/49506515844) passed. The VM showed [keyboard selection and the matching detail panel](build/screenshots/vicinae-theme-phase-7/extension-list-selection.png), [extension](build/screenshots/vicinae-theme-phase-7/extension-grid.png) and [emoji grids](build/screenshots/vicinae-theme-phase-7/emoji-grid.png), and a [styled Clipboard History preview](build/screenshots/vicinae-theme-phase-7/clipboard-preview.png). Typing continued in the [same form field across live reload](build/screenshots/vicinae-theme-phase-7/extension-form-reload.png), and [disabling the theme restored the stock form](build/screenshots/vicinae-theme-phase-7/extension-form-stock.png).
 
 ## Prototype reference
 

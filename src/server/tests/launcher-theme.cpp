@@ -225,6 +225,10 @@ LauncherTheme {
     sectionContent: LauncherVisual {}
     emptyContent: LauncherVisual {}
     loadingContent: LauncherVisual {}
+    gridOverlay: LauncherVisual {}
+    formLabel: LauncherVisual {}
+    detailBackground: LauncherVisual {}
+    previewBackground: LauncherVisual {}
 }
 )";
     QTemporaryDir directory;
@@ -235,7 +239,7 @@ LauncherTheme {
     loader.setEnabled(true);
     const auto *theme = loader.theme();
     QVERIFY(theme);
-    QCOMPARE(theme->visuals().size(), 4);
+    QCOMPARE(theme->visuals().size(), 8);
 
     QJSEngine host;
     LauncherVisualSlot slot;

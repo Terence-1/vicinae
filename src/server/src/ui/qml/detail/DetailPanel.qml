@@ -17,6 +17,18 @@ Item {
         id: statusBarInset
     }
 
+    LauncherViewDecoration {
+        anchors.fill: parent
+        slotName: "detailBackground"
+        surfaceColor: appearance?.detailStyle.background ?? "transparent"
+        foreground: appearance?.detailForeground ?? Theme.foreground
+        muted: appearance?.detailMuted ?? Theme.textMuted
+        values: ({
+                hasContent: root.hasContent,
+                metadataCount: root.metadata.length
+            })
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.bottomMargin: root._hasMetadata ? statusBarInset.value : 0

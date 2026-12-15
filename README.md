@@ -181,6 +181,26 @@ On Linux with layer shell, the compositor chooses the output; anchors and offset
 
 `style.window.opacity` controls the background color's alpha without fading text. `blur` overrides the blur setting where native blur is available. `shadow: false` disables Vicinae's layer-shell shadow where supported; window-manager shadows are platform controlled. `showDuration` sets the optional entrance fade in milliseconds (0–500, default 0). It leaves input, focus, and native material handling with Vicinae.
 
+#### Style command views
+
+Standard extension lists share the result, section heading, empty, and loading slots. Clipboard History uses the result colors, typography, row height, and padding while keeping its native pin and tag indicators. Root-search placement and result flow do not change a command's layout.
+
+| Style group | Fields |
+| --- | --- |
+| `grid` | `background`, `selection`, `hover`, `selectionBorder`, `hoverBorder`, `foreground`, `radius`, `spacing`, `padding`, `scrollbarVisible` |
+| `form` | `background`, `foreground`, `muted`, `border`, `focusBorder`, `radius`, `spacing`, `padding` |
+| `detail` | `background`, `foreground`, `muted`, `padding`, `spacing` |
+| `preview` | `background`, `foreground`, `padding` |
+
+The emoji and extension grids use `grid` for their native cells; `results` remains the style group for root search, including root's grid flow. These optional `LauncherVisual` components can decorate command views:
+
+- `gridOverlay` draws over a native cell. It receives `title`, `subtitle`, `selected`, and `hovered`.
+- `formLabel` replaces the visible field label. It receives `title`, `stacked`, and `invalid`; the native field retains the original accessible label.
+- `detailBackground` draws behind a detail panel. It receives `hasContent` and `metadataCount`.
+- `previewBackground` draws behind a file or clipboard preview. It receives `kind` (`"image"`, `"text"`, or `"unavailable"`).
+
+Each component also receives `foreground`, `muted`, `fontFamily`, and `fontSize`. These slots do not receive form values, clipboard payloads, source URLs, or native view objects.
+
 ## Sponsors
 
 ### Gold sponsors

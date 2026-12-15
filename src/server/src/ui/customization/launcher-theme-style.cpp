@@ -104,6 +104,44 @@ constexpr auto FOOTER = std::to_array<Field>({
     {"height", Kind::Pixels, 28, 80},
 });
 
+constexpr auto GRID = std::to_array<Field>({
+    {"background", Kind::Color},
+    {"selection", Kind::Color},
+    {"hover", Kind::Color},
+    {"selectionBorder", Kind::Color},
+    {"hoverBorder", Kind::Color},
+    {"foreground", Kind::Color},
+    {"radius", Kind::Pixels, 0, 64},
+    {"spacing", Kind::Pixels, 0, 32},
+    {"padding", Kind::Pixels, 0, 64},
+    {"scrollbarVisible", Kind::Flag},
+});
+
+constexpr auto FORM = std::to_array<Field>({
+    {"background", Kind::Color},
+    {"foreground", Kind::Color},
+    {"muted", Kind::Color},
+    {"border", Kind::Color},
+    {"focusBorder", Kind::Color},
+    {"radius", Kind::Pixels, 0, 32},
+    {"spacing", Kind::Pixels, 0, 32},
+    {"padding", Kind::Pixels, 0, 48},
+});
+
+constexpr auto DETAIL = std::to_array<Field>({
+    {"background", Kind::Color},
+    {"foreground", Kind::Color},
+    {"muted", Kind::Color},
+    {"padding", Kind::Pixels, 0, 48},
+    {"spacing", Kind::Pixels, 0, 32},
+});
+
+constexpr auto PREVIEW = std::to_array<Field>({
+    {"background", Kind::Color},
+    {"foreground", Kind::Color},
+    {"padding", Kind::Pixels, 0, 48},
+});
+
 constexpr auto POPUP = std::to_array<Field>({
     {"background", Kind::Color},
     {"borderColor", Kind::Color},
@@ -125,6 +163,10 @@ constexpr auto GROUPS = std::to_array<Group>({
     {"geometry", GEOMETRY},
     {"search", SEARCH},
     {"results", RESULTS},
+    {"grid", GRID},
+    {"form", FORM},
+    {"detail", DETAIL},
+    {"preview", PREVIEW},
     {"footer", FOOTER},
     {"popup", POPUP},
 });

@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import Vicinae
 
-RowLayout {
+Item {
     id: root
 
     required property string markdown
@@ -27,28 +27,44 @@ RowLayout {
         return moveDown();
     }
 
-    spacing: 0
-
-    MarkdownText {
-        id: mdContent
-        visible: root._hasMarkdown
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        markdown: root.markdown
-        contentPadding: 20
+    LauncherViewDecoration {
+        id: decoration
+        anchors.fill: parent
+        slotName: "detailBackground"
+        surfaceColor: appearance?.detailStyle.background ?? "transparent"
+        foreground: appearance?.detailForeground ?? Theme.foreground
+        muted: appearance?.detailMuted ?? Theme.textMuted
+        values: ({
+                hasContent: root._hasMarkdown,
+                metadataCount: root.metadata.length
+            })
     }
 
-    ContentDivider {
-        visible: root._hasMarkdown && root._hasMetadata
-        vertical: true
-        Layout.fillHeight: true
-    }
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
 
-    MetadataBar {
-        visible: root._hasMetadata
-        Layout.preferredWidth: root._hasMarkdown ? root.width * 0.40 : -1
-        Layout.fillWidth: !root._hasMarkdown
-        Layout.fillHeight: true
-        model: root.metadata
+        MarkdownText {
+            id: mdContent
+            visible: root._hasMarkdown
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            markdown: root.markdown
+            contentPadding: decoration.appearance?.detailStyle.padding ?? 20
+        }
+
+        ContentDivider {
+            visible: root._hasMarkdown && root._hasMetadata
+            vertical: true
+            Layout.fillHeight: true
+        }
+
+        MetadataBar {
+            visible: root._hasMetadata
+            Layout.preferredWidth: root._hasMarkdown ? root.width * 0.40 : -1
+            Layout.fillWidth: !root._hasMarkdown
+            Layout.fillHeight: true
+            model: root.metadata
+        }
     }
 }
